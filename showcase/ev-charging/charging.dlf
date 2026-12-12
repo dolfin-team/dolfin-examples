@@ -6,8 +6,11 @@
 #   curl -L -o irve.csv "https://www.data.gouv.fr/fr/datasets/r/eb76d20a-8501-400e-b336-d85724de5435"
 #   curl -o communes-69.json "https://geo.api.gouv.fr/departements/69/communes?fields=code,nom,codesPostaux"
 #
-# irve.csv is the whole of France (Licence Ouverte / Etalab 2.0); the mapping
-# keeps the Rhône (69). Contact e-mails and phone numbers are never read.
+# The national file is the whole of France (Licence Ouverte / Etalab 2.0, about
+# 90 MB). The irve.csv kept here is its Rhône extract, snapshot of 2026-12-12:
+# the rows whose code_insee_commune starts with 69, without the contact_amenageur,
+# contact_operateur and telephone_operateur columns. The mapping reads the same
+# rows from either file.
 
 prefix <https://www.dolfin.fr/showcase/ev-charging/charging#> as ev
 
