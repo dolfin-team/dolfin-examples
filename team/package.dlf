@@ -2,4 +2,4 @@ package team:
   dolfin_version "1"
   version "1.0.0"
   author "Dolfin Examples"
-  description "Standalone team/org-chart data model"
+  description "Team and org chart: people with roles, teams with a lead and members, and reporting lines"

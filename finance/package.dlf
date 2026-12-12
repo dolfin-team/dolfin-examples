@@ -2,4 +2,4 @@ package finance:
   dolfin_version "1"
   version "1.0.0"
   author "Dolfin Examples"
-  description "Standalone personal-finance data model — demonstrates unitdef currencies"
+  description "Personal-finance accounts and transactions, with rules that flag large postings and overdrawn accounts — demonstrates unitdef currencies"

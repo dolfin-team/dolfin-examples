@@ -2,4 +2,4 @@ package academic:
   dolfin_version "1"
   version "1.0.0"
   author "Dolfin Examples"
-  description "Standalone university course/enrollment data model"
+  description "University students, instructors, courses and enrollments, with rules that flag advanced courses and honors students"

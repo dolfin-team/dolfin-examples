@@ -9,6 +9,12 @@
 # The averages are computed by the queries in exports.dlf; the rules below
 # only count (see README.md, "Why the averages are queries").
 
+# Semestre de l'année de licence.
+#@ sparnatural
+#@ glossary:
+#@   label "Semestre"
+#@   label@en "Semester"
+#@   definition "L'un des deux semestres de l'année universitaire, S1 ou S2."
 concept Semestre:
   one of:
     S1
@@ -17,54 +23,307 @@ concept Semestre:
 # How the student takes the year: in one year, or spread over two
 # ("aménagement d'études"). A two-year student takes only some UEs this
 # year, so their semester is not judged by the standard rules.
+#@ sparnatural
+#@ glossary:
+#@   label "Plan d'études"
+#@   label@en "Study plan"
+#@   alt_label "Aménagement d'études"
+#@   definition "La façon dont l'étudiant suit l'année : en un an, ou étalée sur deux ans."
 concept PlanAnnee:
   one of:
     Annuel
     DeuxAns
 
+# Un étudiant inscrit en première année de licence.
+#@ sparnatural
+#@ glossary:
+#@   label "Étudiant"
+#@   label@en "Student"
+#@   definition "Une personne inscrite en première année de licence, identifiée par son numéro étudiant."
+#@ form:
+#@   title "Inscrire un étudiant"
+#@   display nom
 concept Etudiant:
+  # Numéro étudiant, par exemple E26001.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Numéro étudiant"
+  #@ glossary:
+  #@   label "Numéro étudiant"
+  #@   label@en "Student number"
+  #@ form:
+  #@   label "Numéro étudiant"
+  #@   placeholder "E26010"
+  #@   row 1
   has numero: one string
+
+  # Nom de famille.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Nom"
+  #@ glossary:
+  #@   label "Nom"
+  #@   label@en "Last name"
+  #@ form:
+  #@   label "Nom"
+  #@   placeholder "Rivière"
+  #@   row 2
+  #@   col 1
   has nom: one string
+
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Prénom"
+  #@ glossary:
+  #@   label "Prénom"
+  #@   label@en "First name"
+  #@ form:
+  #@   label "Prénom"
+  #@   placeholder "Camille"
+  #@   row 2
+  #@   col 2
   has prenom: one string
+
+  #@ sparnatural:
+  #@   widget date_range
+  #@   label "Date de naissance"
+  #@ glossary:
+  #@   label "Date de naissance"
+  #@   label@en "Date of birth"
+  #@ form:
+  #@   label "Date de naissance"
+  #@   see editor
+  #@   row 3
+  #@   col 1
   has naissance: one date
+
+  # En un an ou sur deux ans (aménagement d'études).
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Plan d'études"
+  #@ glossary:
+  #@   label "Plan d'études"
+  #@   label@en "Study plan"
+  #@ form:
+  #@   label "Plan d'études"
+  #@   widget radio
+  #@   default Annuel
+  #@   help "Deux ans : l'étudiant suit une partie des UE cette année et n'a pas de décision de semestre."
+  #@   row 3
+  #@   col 2
   has planAnnee: one PlanAnnee
 
+# Un enseignant de la licence, responsable d'UE et qui assure des séances.
+#@ sparnatural
+#@ glossary:
+#@   label "Enseignant"
+#@   label@en "Teacher"
+#@   definition "Un membre de l'équipe pédagogique, qui assure des séances et peut être responsable d'UE."
+#@ form:
+#@   display nom
 concept Enseignant:
+  # Identifiant de l'enseignant, par exemple T01.
+  #@ glossary:
+  #@   label "Identifiant enseignant"
+  #@   label@en "Teacher ID"
   has idEnseignant: one string
+
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Nom"
   has nom: one string
+
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Prénom"
   has prenom: one string
+
+  # Statut de l'enseignant, par exemple Maîtresse de conférences.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Statut"
+  #@ glossary:
+  #@   label "Statut"
+  #@   label@en "Status"
+  #@   definition "Le grade ou le statut de l'enseignant, comme maître de conférences ou professeur agrégé."
   has statut: one string
 
+# Une unité d'enseignement (UE) d'un semestre.
+#@ sparnatural
+#@ glossary:
+#@   label "UE"
+#@   label@en "Teaching unit"
+#@   alt_label "Unité d'enseignement"
+#@   definition "Une unité d'enseignement d'un semestre, avec ses heures prévues, ses crédits ECTS, son coefficient et son responsable."
+#@ form:
+#@   display intitule
 concept UE:
+  # Code de l'UE, par exemple MATH1.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Code UE"
+  #@ glossary:
+  #@   label "Code UE"
+  #@   label@en "Unit code"
   has code: one string
+
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Intitulé"
+  #@ glossary:
+  #@   label "Intitulé"
+  #@   label@en "Title"
   has intitule: one string
+
+  # Le semestre concerné.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Semestre"
+  #@ glossary:
+  #@   label "Semestre"
+  #@   label@en "Semester"
   has semestre: one Semestre
+
   # Planned hours, as a number of hours: see Seance.heures.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Heures prévues"
+  #@ glossary:
+  #@   label "Heures prévues"
+  #@   label@en "Planned hours"
+  #@   definition "Le nombre d'heures d'enseignement prévues pour l'UE."
   has heuresPrevues: one float
+
+  # Crédits européens obtenus quand l'UE est validée.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "ECTS"
+  #@ glossary:
+  #@   label "ECTS"
+  #@   label@en "ECTS credits"
+  #@   definition "Les crédits européens que rapporte l'UE une fois validée."
   has ects: one int
+
+  # Poids de l'UE dans la moyenne du semestre.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Coefficient"
+  #@ glossary:
+  #@   label "Coefficient"
+  #@   definition "Le poids de la note de l'UE dans la moyenne du semestre."
   has coefficient: one int
+
+  # L'enseignant responsable de l'UE.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Responsable"
+  #@ glossary:
+  #@   label "Responsable"
+  #@   label@en "Unit lead"
+  #@   definition "L'enseignant responsable de l'UE."
   has responsable: one Enseignant
 
 # One coefficient point of a UE: a UE of coefficient 3 has three. Joining a
 # mark with the points of its UE repeats it 3 times, so a plain average over
 # the joined rows is the average weighted by coefficient (there is no
 # arithmetic in queries).
+#@ glossary:
+#@   label "Pondération"
+#@   label@en "Weighting point"
+#@   definition "Un point de coefficient d'une UE ; une UE de coefficient 3 en a trois."
+#@   scope_note "Objet technique : il sert à calculer la moyenne pondérée dans les requêtes."
 concept Ponderation:
+  #@ glossary:
+  #@   label "UE"
+  #@   label@en "Teaching unit"
   has ue: one UE
+
+  # Numéro du point, de 1 au coefficient de l'UE.
   has part: one int
 
+# La note d'un étudiant à une UE, sur 20.
+#@ sparnatural
+#@ glossary:
+#@   label "Note"
+#@   label@en "Mark"
+#@   definition "La note sur 20 obtenue par un étudiant à une UE."
+#@ form:
+#@   title "Saisir une note"
 concept Note:
+  # L'étudiant concerné.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Étudiant"
+  #@ glossary:
+  #@   label "Étudiant"
+  #@   label@en "Student"
+  #@ form:
+  #@   label "Étudiant"
+  #@   row 1
+  #@   col 1
   has etudiant: one Etudiant
+
+  # L'UE concernée.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "UE"
+  #@ glossary:
+  #@   label "UE"
+  #@   label@en "Teaching unit"
+  #@ form:
+  #@   label "UE"
+  #@   row 1
+  #@   col 2
   has ue: one UE
+
+  # La note, de 0 à 20 ; l'UE est validée à partir de 10.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Note /20"
+  #@ glossary:
+  #@   label "Valeur"
+  #@   label@en "Mark value"
+  #@   definition "La note sur 20 ; l'UE est validée à partir de 10."
+  #@ form:
+  #@   label "Note sur 20"
+  #@   placeholder "12.5"
+  #@   help "Entre 0 et 20. Une note inférieure à 10 ne valide pas l'UE."
+  #@   row 2
   has valeur: one float [ >= 0.0, <= 20.0 ]
 
 # A student's enrolment in one semester.
+#@ sparnatural
+#@ glossary:
+#@   label "Inscription"
+#@   label@en "Enrolment"
+#@   definition "L'inscription d'un étudiant à un semestre, avec le bilan de ses UE."
 concept Inscription:
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Étudiant"
   has etudiant: one Etudiant
+
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Semestre"
   has semestre: one Semestre
+
+  # Calculé par les règles : toutes les UE validées, ou au moins une sous 10.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Bilan des UE"
+  #@ glossary:
+  #@   label "Bilan des UE"
+  #@   label@en "Units outcome"
+  #@   definition "Si toutes les UE du semestre sont validées ou si au moins une est sous 10."
   has bilanUE: optional BilanUE
 
 # What the UE marks of an enrolment say before the average is looked at.
+#@ sparnatural
+#@ glossary:
+#@   label "Bilan des UE"
+#@   label@en "Units outcome"
+#@   definition "Le résultat des UE d'un semestre avant la moyenne : toutes validées, ou au moins une non validée."
 concept BilanUE:
   one of:
     ToutesValidees
@@ -72,36 +331,192 @@ concept BilanUE:
 
 # The decision table of the bulletin: a band of averages, and the UE
 # outcomes it applies to.
+#@ glossary:
+#@   label "Décision de jury"
+#@   label@en "Jury decision"
+#@   definition "Une ligne de la table de décision : une tranche de moyennes et les bilans d'UE auxquels elle s'applique."
 concept Decision:
+  # Texte de la décision, par exemple « Admis par compensation ».
+  #@ glossary:
+  #@   label "Libellé"
+  #@   label@en "Wording"
   has libelle: one string
+
+  # Borne basse de la tranche (incluse).
+  #@ glossary:
+  #@   label "Moyenne minimale"
+  #@   label@en "Minimum average"
   has moyenneMin: one float
+
+  # Borne haute de la tranche (exclue).
+  #@ glossary:
+  #@   label "Moyenne maximale"
+  #@   label@en "Maximum average"
   has moyenneMax: one float
+
+  # Les bilans d'UE auxquels la décision s'applique.
+  #@ glossary:
+  #@   label "Bilan"
+  #@   label@en "Outcome"
   has bilan: some BilanUE
 
+# Une séance de cours assurée par un enseignant dans une UE.
+#@ sparnatural
+#@ glossary:
+#@   label "Séance"
+#@   label@en "Teaching session"
+#@   definition "Une séance de cours assurée par un enseignant pour une UE, à une date et pour une durée données."
+#@ form:
+#@   title "Déclarer une séance"
 concept Seance:
+  # Identifiant de la séance.
+  #@ glossary:
+  #@   label "Identifiant séance"
+  #@   label@en "Session ID"
+  #@ form:
+  #@   label "Identifiant"
+  #@   row 1
   has idSeance: one string
+
+  # L'enseignant qui a assuré la séance.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Enseignant"
+  #@ glossary:
+  #@   label "Enseignant"
+  #@   label@en "Teacher"
+  #@ form:
+  #@   label "Enseignant"
+  #@   row 2
+  #@   col 1
   has enseignant: one Enseignant
+
+  #@ sparnatural:
+  #@   widget list
+  #@   label "UE"
+  #@ form:
+  #@   label "UE"
+  #@   row 2
+  #@   col 2
   has ue: one UE
+
+  # Le jour concerné.
+  #@ sparnatural:
+  #@   widget date_range
+  #@   label "Date"
+  #@ glossary:
+  #@   label "Jour"
+  #@   label@en "Date"
+  #@ form:
+  #@   label "Date"
+  #@   row 3
+  #@   col 1
   has jour: one date
+
+  # Durée de la séance.
+  #@ glossary:
+  #@   label "Durée"
+  #@   label@en "Duration"
+  #@ form:
+  #@   label "Durée"
+  #@   placeholder "PT2H"
+  #@   row 3
+  #@   col 2
   has duree: one duration
+
   # The same length as a number of hours. A query `sum` of durations has no
   # value (SPARQL's SUM starts from the integer 0 and cannot add a
   # duration to it, rust/BUGS.md), so the hours taught are summed from this.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Heures"
+  #@ glossary:
+  #@   label "Heures"
+  #@   label@en "Hours"
+  #@   definition "La durée de la séance en nombre d'heures."
+  #@ form:
+  #@   label "Durée en heures"
+  #@   placeholder "2"
+  #@   help "La même durée que ci-dessus, en nombre d'heures."
+  #@   row 4
   has heures: one float
 
+# Une demi-journée d'absence d'un étudiant.
+#@ sparnatural
+#@ glossary:
+#@   label "Absence"
+#@   definition "Une demi-journée, matin ou après-midi, où un étudiant était absent."
+#@ form:
+#@   title "Signaler une absence"
 concept Absence:
+  # Identifiant de l'absence, par exemple A01.
+  #@ glossary:
+  #@   label "Identifiant absence"
+  #@   label@en "Absence ID"
+  #@ form:
+  #@   label "Identifiant"
+  #@   placeholder "A15"
+  #@   row 1
   has idAbsence: one string
+
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Étudiant"
+  #@ form:
+  #@   label "Étudiant"
+  #@   row 2
   has etudiant: one Etudiant
+
+  #@ sparnatural:
+  #@   widget date_range
+  #@   label "Date"
+  #@ form:
+  #@   label "Date"
+  #@   row 3
+  #@   col 1
   has jour: one date
+
+  # « matin » ou « après-midi ».
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Demi-journée"
+  #@ glossary:
+  #@   label "Demi-journée"
+  #@   label@en "Half-day"
+  #@   definition "La demi-journée d'absence : matin ou après-midi."
+  #@ form:
+  #@   label "Demi-journée"
+  #@   default "matin"
+  #@   help "« matin » ou « après-midi »."
+  #@   row 3
+  #@   col 2
   has demiJournee: one string
 
+# Une note sous 10 : l'UE n'est pas validée.
 # Inferred by the rules below.
+#@ sparnatural
+#@ glossary:
+#@   label "Note insuffisante"
+#@   label@en "Failing mark"
+#@   definition "Une note inférieure à 10 sur 20 ; l'UE correspondante n'est pas validée."
 concept NoteInsuffisante:
   sub Note
 
+# Un étudiant qui suit l'année sur deux ans : pas de décision de semestre standard.
+#@ sparnatural
+#@ glossary:
+#@   label "Étudiant aménagé"
+#@   label@en "Student on a two-year plan"
+#@   definition "Un étudiant qui suit l'année sur deux ans ; il est exclu des bulletins standard."
 concept EtudiantAmenage:
   sub Etudiant
 
+# Un étudiant absent trois jours distincts ou plus.
+#@ sparnatural
+#@ glossary:
+#@   label "Absences répétées"
+#@   label@en "Repeated absences"
+#@   definition "Un étudiant absent sur au moins trois jours distincts ; deux demi-journées du même jour comptent pour un."
 concept AbsencesRepetees:
   sub Etudiant
 

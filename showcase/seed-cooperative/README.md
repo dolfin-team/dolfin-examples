@@ -28,17 +28,17 @@ and a 30-exchange book in a spreadsheet.
 | Derived currency unit `unitdef graine: scale 0.5 EUR` | units.dlf:20 | `<https://dolfin.dev/unit/graine> dq:coefficient 0.5`; prices `"6"^^<https://dolfin.dev/unit/graine>` |
 | Nominal units, one family each | units.dlf:32-42 | `dq:dimension "1"` (see Limitations, C); counts `"12"^^<https://dolfin.dev/unit/packet>` |
 | Nominal-mixing error | units.dlf:3-15 (comment) | `error[S007]` at check time, see below |
-| `one of:` with fixed key values | coop.dlf:8-18 (`Species`) | `owl:oneOf ( coop:Species_TOMATO … )`, `coop:Species_TOMATO coop:latin_name "Solanum lycopersicum"` |
-| Two-field `key:` block | coop.dlf:23 (`Variety`) | `owl:hasKey ( coop:species coop:name )`; SHACL rule `CONSTRUCT { $this owl:sameAs ?o }` |
-| `set of string` | coop.dlf:28, 30 | multi-valued property, no `sh:maxCount` |
-| Bounded `int` / `float` | coop.dlf:31, 51-52 | `sh:minInclusive` / `sh:maxInclusive` |
-| Dimension-typed field `mass: optional mass` | coop.dlf:56 | `sh:node [ sh:sparql … dq:dimension "M1" … ]` (metres: violation) |
-| `check` on a year | coop.dlf:63 | `sh:sparql` `FILTER(!(?harvest_year <= "2026"^^xsd:integer))` (`Lot: condition not met`) |
-| `check` with `$` (from ≠ to) | coop.dlf:79 | `sh:sparql` `FILTER(!(?to != ?from))` (`Exchange: condition not met`) |
-| `property … -> float` for nominal / currency values | coop.dlf:69, 83 | `owl:DatatypeProperty ; rdfs:range xsd:double`, no shape |
-| Rule with `none` and `!=` between variables | coop.dlf:96 (`rare_variety`) | N3 `log:notIncludes { ?o coop:variety ?v . ?o coop:holder ?_v1 . ?_v1 log:notEqualTo ?f . }` |
-| Rule over an inferred class | coop.dlf:107 (`seed_bank_candidate`) | `?_v2 a coop:RareVariety . ?_v3 math:lessThan "0.6"^^xsd:float` |
-| Rule with a path `from\|to` and a date bound | coop.dlf:115 (`active_member`) | `?e coop:from\|coop:to ?f . ?_v4 math:notLessThan "2025-06-15"^^xsd:date` |
+| `one of:` with fixed key values | coop.dlf:13-30 (`Species`) | `owl:oneOf ( coop:Species_TOMATO … )`, `coop:Species_TOMATO coop:latin_name "Solanum lycopersicum"` |
+| Two-field `key:` block | coop.dlf:45 (`Variety`) | `owl:hasKey ( coop:species coop:name )`; SHACL rule `CONSTRUCT { $this owl:sameAs ?o }` |
+| `set of string` | coop.dlf:85, 111 | multi-valued property, no `sh:maxCount` |
+| Bounded `int` / `float` | coop.dlf:125, 262, 277 | `sh:minInclusive` / `sh:maxInclusive` |
+| Dimension-typed field `mass: optional mass` | coop.dlf:294 | `sh:node [ sh:sparql … dq:dimension "M1" … ]` (metres: violation) |
+| `check` on a year | coop.dlf:314 | `sh:sparql` `FILTER(!(?harvest_year <= "2026"^^xsd:integer))` (`Lot: condition not met`) |
+| `check` with `$` (from ≠ to) | coop.dlf:401 | `sh:sparql` `FILTER(!(?to != ?from))` (`Exchange: condition not met`) |
+| `property … -> float` for nominal / currency values | coop.dlf:323, 408 | `owl:DatatypeProperty ; rdfs:range xsd:double`, no shape |
+| Rule with `none` and `!=` between variables | coop.dlf:435 (`rare_variety`) | N3 `log:notIncludes { ?o coop:variety ?v . ?o coop:holder ?_v1 . ?_v1 log:notEqualTo ?f . }` |
+| Rule over an inferred class | coop.dlf:446 (`seed_bank_candidate`) | `?_v2 a coop:RareVariety . ?_v3 math:lessThan "0.6"^^xsd:float` |
+| Rule with a path `from\|to` and a date bound | coop.dlf:454 (`active_member`) | `?e coop:from\|coop:to ?f . ?_v4 math:notLessThan "2025-06-15"^^xsd:date` |
 | CSV mapping, `as date` | mappings.dlf:5 | `coop:joined "2012-03-10"^^xsd:date` |
 | `case` value table | mappings.dlf:34 (species), 68 (unit) | `coop:species coop:Species_TOMATO`; `coop:counted_in coop:CountUnit_PACKET` |
 | `slug()` in IRIs | mappings.dlf:32, 62, 141 | `seed:lot_gv_2024_003` from `GV-2024-003` |
@@ -104,6 +104,14 @@ error[S007]: invalid quantity literal: Incommensurable units: cannot add packet 
 What SPARQL sees for a count is a literal whose datatype is the unit IRI: `"12"^^<https://dolfin.dev/unit/packet>`.
 The query `lots_in_packets` cannot filter on that literal (Limitations, D), so the lot mapping also records the unit
 as a `CountUnit` member (`coop:counted_in coop:CountUnit_PACKET`) and the query selects on that member.
+
+## Annotations
+
+`coop.dlf` carries `#@` annotations for the Agrafe tools. Pangloss shows a glossary entry (label, synonyms,
+definition) for every concept and the main fields. Eqlat lets you start a query from a species, variety, farm, lot or
+exchange, or from the inferred rare varieties, urgent regenerations and active members. Formol gives four entry
+forms: add a variety, register a member farm, deposit a seed lot (Seed and Amount sections) and record an exchange.
+`counted` and `price` are `property` declarations without a shape, so they have a glossary entry but no form field.
 
 ## Commands
 

@@ -24,6 +24,10 @@ Who lent how much to whom? Each loan is an edge between two people that carries 
 
 The bracket after `lends` filters on the loan's own `amount`.
 
+## Annotations
+
+Concepts, properties and edge fields have `#@ glossary` labels and definitions, so Pangloss shows them. In eqlat (`#@ sparnatural`), you can query `Person` by name. `Person` also has a small "Add a friend" `#@ form`. The properties have `#@ sparnatural` too, but eqlat does not list top-level `property` declarations yet.
+
 ## Learn more
 
 - Reified properties (`via Loan`) put data on an edge.

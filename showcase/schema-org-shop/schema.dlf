@@ -3,53 +3,392 @@
 # schema.org namespace, so the emitted data is plain schema.org.
 @iri_name <https://schema.org/>
 
+# The most generic schema.org type: anything with a name.
+#@ glossary:
+#@   label "Thing"
+#@   definition "The most generic kind of item in schema.org; every other type here is a Thing."
 concept Thing:
+  # The name of the item.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Name"
+  #@ glossary:
+  #@   label "Name"
+  #@   definition "The name of the item, as shown to people."
+  #@ form:
+  #@   label "Name"
+  #@   row 1
   has name: one string
-  has description: optional string
-  has url: optional string
-  has image: string
 
+  # A short text describing the item.
+  #@ glossary:
+  #@   label "Description"
+  #@ form:
+  #@   widget textarea
+  #@   row 2
+  has description: optional string
+
+  # Web page of the item.
+  #@ glossary:
+  #@   label "URL"
+  #@   definition "The address of a web page about the item."
+  #@ form:
+  #@   label "Web page"
+  #@   placeholder "https://example.com/item"
+  #@   row 3
+  #@   col 1
+  has url: optional string
+
+  # Address of a picture of the item; there may be several.
+  #@ glossary:
+  #@   label "Image"
+  #@   definition "The address of a picture of the item."
+  #@ form:
+  #@   label "Image URL"
+  #@   placeholder "https://example.com/item.jpg"
+  #@   row 3
+  #@   col 2
+  has image: optional string
+
+# A company or other organized body: here, makers and sellers.
+#@ sparnatural
+#@ glossary:
+#@   label "Organization"
+#@   alt_label "Company"
+#@   alt_label "Seller"
+#@   definition "A company or other organized body; in this catalogue, a maker or a seller of products."
+#@ form:
+#@   title "Add an organization"
+#@   display name
 concept Organization:
   sub Thing
+
+  # Official registered name, e.g. "Atelier Nautile SAS".
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Legal name"
+  #@ glossary:
+  #@   label "Legal name"
+  #@   definition "The official registered name of the organization."
+  #@ form:
+  #@   placeholder "Atelier Nautile SAS"
+  #@   row 4
   has legalName: optional string
+
+  # Where the organization is based.
+  #@ glossary:
+  #@   label "Address"
+  #@   definition "The postal address of the organization."
   has address: optional PostalAddress
 
+# The brand name a product is sold under.
+#@ sparnatural
+#@ glossary:
+#@   label "Brand"
+#@   alt_label "Trademark"
+#@   definition "The name under which a product is marketed, distinct from the company that makes it."
+#@ form:
+#@   title "Add a brand"
+#@   display name
 concept Brand:
   sub Thing
 
+# A mailing address.
+#@ glossary:
+#@   label "Postal address"
+#@   definition "A mailing address: street, postal code, town and country."
 concept PostalAddress:
+  # Street and number.
+  #@ glossary:
+  #@   label "Street address"
   has streetAddress: optional string
+
+  # Postal or ZIP code.
+  #@ glossary:
+  #@   label "Postal code"
+  #@   alt_label "ZIP code"
   has postalCode: optional string
+
+  # Town or city.
+  #@ glossary:
+  #@   label "Locality"
+  #@   alt_label "City"
+  #@   definition "The town or city of the address."
   has addressLocality: one string
+
+  # Country, as a two-letter ISO 3166 code such as FR.
+  #@ glossary:
+  #@   label "Country"
+  #@   definition "The country of the address, as a two-letter ISO 3166 code such as FR."
   has addressCountry: one string
 
+# Something made to be sold: a lamp, a chair, a bike.
+#@ sparnatural
+#@ glossary:
+#@   label "Product"
+#@   alt_label "Item"
+#@   definition "Something made to be sold, with its brand, its identifiers and the offers that sell it."
+#@ form:
+#@   title "Add a product"
+#@   display name
 concept Product:
   sub Thing
-  has sku: one string
-  has gtin13: optional string
-  has brand: one Brand
-  has manufacturer: optional Organization
-  has category: one string
-  has color: optional string
-  has material: optional string
-  # schema.org types weight as a QuantitativeValue; Dolfin checks it is a mass.
-  has weight: optional mass
-  has offers: some Offer
-  has aggregateRating: optional AggregateRating
-  has isSimilarTo: Product
 
+  # Stock keeping unit: the shop's own reference.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "SKU"
+  #@ glossary:
+  #@   label "SKU"
+  #@   alt_label "Stock keeping unit"
+  #@   definition "The merchant's own reference for the product."
+  #@ form:
+  #@   label "SKU"
+  #@   placeholder "NAU-LAMP-01"
+  #@   group "Identification"
+  #@   row 4
+  #@   col 1
+  has sku: one string
+
+  # 13-digit barcode number (EAN-13).
+  #@ sparnatural:
+  #@   widget text
+  #@   label "GTIN-13"
+  #@ glossary:
+  #@   label "GTIN-13"
+  #@   alt_label "EAN-13"
+  #@   alt_label "Barcode"
+  #@   definition "The product's 13-digit Global Trade Item Number, printed as a barcode."
+  #@ form:
+  #@   label "GTIN-13 (barcode)"
+  #@   placeholder "3760123450011"
+  #@   group "Identification"
+  #@   row 4
+  #@   col 2
+  has gtin13: optional string
+
+  # The brand the product is sold under.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Brand"
+  #@ glossary:
+  #@   label "Brand"
+  #@ form:
+  #@   group "Identification"
+  #@   row 5
+  #@   col 1
+  has brand: one Brand
+
+  # The company that makes the product.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Manufacturer"
+  #@ glossary:
+  #@   label "Manufacturer"
+  #@   alt_label "Maker"
+  #@   definition "The organization that makes the product."
+  #@ form:
+  #@   group "Identification"
+  #@   row 5
+  #@   col 2
+  has manufacturer: optional Organization
+
+  # Shop category path, e.g. "Home > Lighting".
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Category"
+  #@ glossary:
+  #@   label "Category"
+  #@   definition "The shop category the product is listed under, written as a path such as Home > Lighting."
+  #@ form:
+  #@   placeholder "Home > Lighting"
+  #@   group "Description"
+  #@   row 6
+  has category: one string
+
+  # Main color, in plain words.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Color"
+  #@ glossary:
+  #@   label "Color"
+  #@ form:
+  #@   placeholder "Brass"
+  #@   group "Description"
+  #@   row 7
+  #@   col 1
+  has color: optional string
+
+  # Main material, in plain words.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Material"
+  #@ glossary:
+  #@   label "Material"
+  #@ form:
+  #@   placeholder "Oak"
+  #@   group "Description"
+  #@   row 7
+  #@   col 2
+  has material: optional string
+
+  # schema.org types weight as a QuantitativeValue; Dolfin checks it is a mass.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Weight"
+  #@ glossary:
+  #@   label "Weight"
+  #@   definition "The product's weight, given as a mass with its unit."
+  #@ form:
+  #@   placeholder "1.2 kg"
+  #@   help "A mass with its unit, e.g. 1.2 kg or 800 g."
+  #@   group "Description"
+  #@   row 8
+  has weight: optional mass
+
+  # The offers that sell this product.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Offer"
+  #@ glossary:
+  #@   label "Offers"
+  #@   definition "The offers that sell this product, each with a price, a condition and a seller."
+  has offers: some Offer
+
+  # Average customer rating.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Rating"
+  #@ glossary:
+  #@   label "Aggregate rating"
+  #@   definition "The average customer rating of the product and the number of reviews behind it."
+  has aggregateRating: optional AggregateRating
+
+  # Other products a shopper might consider instead.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Similar to"
+  #@ glossary:
+  #@   label "Similar to"
+  #@   definition "Another product a shopper might consider instead of this one."
+  #@ form:
+  #@   label "Similar products"
+  #@   group "Related"
+  #@   row 9
+  has isSimilarTo: optional Product
+
+# One way to buy a product: a price, a condition and a seller.
+#@ sparnatural
+#@ glossary:
+#@   label "Offer"
+#@   alt_label "Listing"
+#@   definition "A seller's offer to sell a product at a price, in a given condition and availability."
+#@ form:
+#@   title "Add an offer"
+#@   display price
 concept Offer:
+  # Price, in the offer's currency.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Price"
+  #@ glossary:
+  #@   label "Price"
+  #@   definition "The amount asked, in the offer's currency."
+  #@ form:
+  #@   placeholder "89.0"
+  #@   row 1
+  #@   col 1
   has price: one float
+
+  # ISO 4217 currency code, e.g. EUR.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Currency"
+  #@ glossary:
+  #@   label "Price currency"
+  #@   definition "The currency of the price, as a three-letter ISO 4217 code such as EUR."
+  #@ form:
+  #@   label "Currency"
+  #@   default "EUR"
+  #@   row 1
+  #@   col 2
   has priceCurrency: one string
+
+  # Whether the item can be bought now.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Availability"
+  #@ glossary:
+  #@   label "Availability"
+  #@ form:
+  #@   widget select
+  #@   default InStock
+  #@   row 2
+  #@   col 1
   has availability: one ItemAvailability
+
+  # New, refurbished or used.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Condition"
+  #@ glossary:
+  #@   label "Item condition"
+  #@ form:
+  #@   label "Condition"
+  #@   widget radio
+  #@   default NewCondition
+  #@   row 2
+  #@   col 2
   has itemCondition: one OfferItemCondition
+
+  # The organization selling the item.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Seller"
+  #@ glossary:
+  #@   label "Seller"
+  #@   alt_label "Merchant"
+  #@   definition "The organization that sells the item in this offer."
+  #@ form:
+  #@   row 3
   has seller: one Organization
 
+# The average of customer ratings for a product.
+#@ sparnatural
+#@ glossary:
+#@   label "Aggregate rating"
+#@   alt_label "Rating"
+#@   definition "The average of the ratings customers gave a product, with the number of reviews."
 concept AggregateRating:
+  # Average rating, on a scale up to bestRating.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Rating"
+  #@ glossary:
+  #@   label "Rating value"
+  #@   definition "The average rating, on a scale up to the best rating."
   has ratingValue: one float
+
+  # Number of reviews the average is based on.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Number of reviews"
+  #@ glossary:
+  #@   label "Review count"
+  #@   definition "The number of customer reviews the average is based on."
   has reviewCount: one int
+
+  # Highest possible rating, e.g. 5.
+  #@ glossary:
+  #@   label "Best rating"
+  #@   definition "The highest rating possible on the scale used, such as 5."
   has bestRating: optional float
 
+# Whether an offered item can be bought now.
+#@ sparnatural
+#@ glossary:
+#@   label "Item availability"
+#@   definition "Whether an offered item can be bought now: in stock, out of stock, pre-order or limited."
 concept ItemAvailability:
   one of:
     InStock
@@ -57,6 +396,11 @@ concept ItemAvailability:
     PreOrder
     LimitedAvailability
 
+# The state of an offered item.
+#@ sparnatural
+#@ glossary:
+#@   label "Item condition"
+#@   definition "The state of an offered item: new, refurbished or used."
 concept OfferItemCondition:
   one of:
     NewCondition

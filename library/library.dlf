@@ -1,4 +1,8 @@
 # Lifecycle of a physical copy on loan.
+#@ sparnatural
+#@ glossary:
+#@   label "Loan status"
+#@   definition "Where a loan stands: active, returned, overdue or lost."
 concept LoanStatus:
   has key code: string
 
@@ -9,38 +13,256 @@ concept LoanStatus:
     LOST [code "lost"]
 
 # A writer credited on a book.
+#@ sparnatural
+#@ glossary:
+#@   label "Author"
+#@   alt_label "Writer"
+#@   definition "A writer credited on one or more books in the catalogue."
+#@ form:
+#@   title "Add an author"
+#@   display name
 concept Author:
+  # Author's name as credited; identifies them.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Name"
+  #@ glossary:
+  #@   label "Author name"
+  #@ form:
+  #@   placeholder "J.R.R. Tolkien"
   has key name: string
+
+  # Short biography.
+  #@ glossary:
+  #@   label "Biography"
+  #@ form:
+  #@   label "Biography"
+  #@   widget textarea
   has bio: optional string
 
 # A title the library catalogues — may have several physical copies.
+#@ sparnatural
+#@ glossary:
+#@   label "Book"
+#@   alt_label "Title"
+#@   definition "A title in the library catalogue, identified by its ISBN; the library may hold several copies."
+#@ form:
+#@   title "Catalogue a book"
+#@   display title
 concept Book:
+  # International Standard Book Number.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "ISBN"
+  #@ glossary:
+  #@   label "ISBN"
+  #@   definition "The International Standard Book Number that identifies the title."
+  #@ form:
+  #@   label "ISBN"
+  #@   placeholder "978-0-618-00221-4"
+  #@   row 1
   has key isbn: string
+
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Title"
+  #@ glossary:
+  #@   label "Title"
+  #@ form:
+  #@   placeholder "The Hobbit"
+  #@   row 2
   has title: one string
+
+  # Credited authors.
   # authors is repeatable because a book can have co-authors.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Author"
+  #@ glossary:
+  #@   label "Author"
+  #@ form:
+  #@   label "Authors"
+  #@   help "Add every credited author."
+  #@   row 3
   has authors: some Author
+
+  # Year of first publication.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Published year"
+  #@ glossary:
+  #@   label "Published year"
+  #@ form:
+  #@   placeholder "1937"
+  #@   row 4
+  #@   col 1
   has publishedYear: optional int
+
+  # Free-text genre, e.g. Fantasy.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Genre"
+  #@ glossary:
+  #@   label "Genre"
+  #@ form:
+  #@   placeholder "Fantasy"
+  #@   row 4
+  #@   col 2
   has genre: optional string
 
 # A person registered to borrow books.
+#@ sparnatural
+#@ glossary:
+#@   label "Member"
+#@   alt_label "Borrower"
+#@   alt_label "Patron"
+#@   definition "A person registered with the library to borrow books, identified by their card number."
+#@ form:
+#@   title "Register a member"
+#@   display lastName
 concept Member:
+  # Library card number; identifies the member.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Card number"
+  #@ glossary:
+  #@   label "Card number"
+  #@ form:
+  #@   placeholder "M-1001"
+  #@   row 1
   has key cardNumber: string
+
+  #@ sparnatural:
+  #@   widget text
+  #@   label "First name"
+  #@ glossary:
+  #@   label "First name"
+  #@ form:
+  #@   placeholder "Alice"
+  #@   row 2
+  #@   col 1
   has firstName: one string
+
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Last name"
+  #@ glossary:
+  #@   label "Last name"
+  #@ form:
+  #@   placeholder "Munro"
+  #@   row 2
+  #@   col 2
   has lastName: one string
+
+  #@ form:
+  #@   label "Email address"
+  #@   widget email
+  #@   placeholder "alice@example.com"
+  #@   see editor
+  #@   row 3
   has email: optional string
+
   # loanLimit caps how many active loans a member can carry at once.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Loan limit"
+  #@ glossary:
+  #@   label "Loan limit"
+  #@   definition "The most active loans the member may hold at once."
+  #@ form:
+  #@   default 5
+  #@   help "Maximum number of books the member can have out at once."
+  #@   row 4
   has loanLimit: one int
 
 # A single borrowing event of one book by one member.
+#@ sparnatural
+#@ glossary:
+#@   label "Loan"
+#@   alt_label "Checkout"
+#@   alt_label "Borrowing"
+#@   definition "One member borrowing one book, from checkout until return."
+#@ form:
+#@   title "Check out a book"
 concept Loan:
+  # Book borrowed.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Book"
+  #@ glossary:
+  #@   label "Book"
+  #@ form:
+  #@   row 1
+  #@   col 1
   has book: one Book
+
+  # Member who borrowed it.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Member"
+  #@ glossary:
+  #@   label "Borrower"
+  #@ form:
+  #@   label "Borrower"
+  #@   row 1
+  #@   col 2
   has member: one Member
+
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Status"
+  #@ glossary:
+  #@   label "Loan status"
+  #@ form:
+  #@   widget select
+  #@   default ACTIVE
+  #@   row 2
   has status: one LoanStatus
+
+  # Date the book left the library, as YYYY-MM-DD.
   # dueDate/checkoutDate are plain strings — swap for a proper date type once one is imported.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Checkout date"
+  #@ glossary:
+  #@   label "Checkout date"
+  #@ form:
+  #@   placeholder "2026-06-20"
+  #@   group "Dates"
+  #@   row 3
+  #@   col 1
   has checkoutDate: one string
+
+  # Date the book must be back, as YYYY-MM-DD.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Due date"
+  #@ glossary:
+  #@   label "Due date"
+  #@ form:
+  #@   placeholder "2026-07-04"
+  #@   group "Dates"
+  #@   row 3
+  #@   col 2
   has dueDate: one string
+
+  # Date the book actually came back; empty while on loan.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Return date"
+  #@ glossary:
+  #@   label "Return date"
+  #@ form:
+  #@   help "Leave empty while the book is still out."
+  #@   group "Dates"
+  #@   row 4
   has returnDate: optional string
 
+# Derived: a book published before 1970 (see flag_classic).
+#@ sparnatural
+#@ glossary:
+#@   label "Classic book"
+#@   definition "A book published before 1970, shown on the classics reading list; set by a rule."
 concept ClassicBook
 
 fact tolkien a Author

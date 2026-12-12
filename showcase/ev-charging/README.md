@@ -17,6 +17,10 @@ Public electric-vehicle charging stations in the Rhône department (France), bui
 - Open `queries.md` and paste a query into the SPARQL tab. For example, "Installed capacity per operator" or "Fast-charging sites (≥ 150 kW, CCS) open 24/7 in Lyon".
 - The download commands for `irve.csv` are at the top of `charging.dlf`.
 
+## Annotations
+
+Every concept and field has a `#@ glossary` label and definition, so Pangloss shows them. `#@ sparnatural` sets up eqlat: start from `Station`, then filter by operator, commune, site type, power or connector. The raw location fields (`communeCode`, `communeName`) and the coordinates are left out of eqlat. There is no `#@ form`: the data comes only from open data, not from data entry.
+
 ## Learn more
 
 - `one of:` enumerations and `case` to turn raw text into typed values.

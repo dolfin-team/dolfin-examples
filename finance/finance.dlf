@@ -1,9 +1,19 @@
+# Kind of bank account.
+#@ sparnatural
+#@ glossary:
+#@   label "Account type"
+#@   definition "The kind of bank account: checking, savings or credit."
 concept AccountType:
   one of:
     Checking
     Savings
     Credit
 
+# Kind of money movement a transaction records.
+#@ sparnatural
+#@ glossary:
+#@   label "Transaction type"
+#@   definition "The kind of money movement: deposit, withdrawal, transfer or payment."
 concept TransactionType:
   one of:
     Deposit
@@ -18,30 +28,184 @@ concept TransactionType:
 unitdef USD: scale 0.92 EUR
 
 # A bank account.
+#@ sparnatural
+#@ glossary:
+#@   label "Account"
+#@   alt_label "Bank account"
+#@   definition "A bank account held by a person, identified by its account number."
+#@ form:
+#@   title "Open an account"
+#@   display accountNumber
 concept Account:
+  # Bank-issued account number; unique.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Account number"
+  #@ glossary:
+  #@   label "Account number"
+  #@ form:
+  #@   placeholder "ACC-001"
+  #@   row 1
+  #@   col 1
   has key accountNumber: string
+
+  # Name of the account holder.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Owner"
+  #@ glossary:
+  #@   label "Owner name"
+  #@   alt_label "Account holder"
+  #@ form:
+  #@   label "Owner name"
+  #@   placeholder "Jordan Vasquez"
+  #@   row 1
+  #@   col 2
   has ownerName: one string
+
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Account type"
+  #@ glossary:
+  #@   label "Account type"
+  #@ form:
+  #@   widget radio
+  #@   default Checking
+  #@   row 2
   has accountType: one AccountType
+
+  # Current balance, in cents.
   # balanceCents is the integer source of truth; amountQuantity on
   # Transaction below shows the same value as a dolfin-units quantity().
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Balance (cents)"
+  #@ glossary:
+  #@   label "Balance (cents)"
+  #@   definition "The current account balance, in cents."
+  #@ form:
+  #@   label "Balance (cents)"
+  #@   help "Whole cents: 250000 means 2,500.00."
+  #@   default 0
+  #@   see owner
+  #@   edit owner
+  #@   group "Balance"
+  #@   row 3
+  #@   col 1
   has balanceCents: one int
+
+  # True when the balance is below zero.
+  #@ glossary:
+  #@   label "Overdrawn"
+  #@   definition "Whether the account balance is currently below zero."
+  #@ form:
+  #@   group "Balance"
+  #@   row 3
+  #@   col 2
   has overdrawn: one boolean
 
 # A single posting against an account.
+#@ sparnatural
+#@ glossary:
+#@   label "Transaction"
+#@   alt_label "Posting"
+#@   definition "A single movement of money posted against one account."
+#@ form:
+#@   title "Record a transaction"
+#@   display reference
 concept Transaction:
+  # Unique transaction reference.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Reference"
+  #@ glossary:
+  #@   label "Reference"
+  #@ form:
+  #@   placeholder "TXN-1001"
+  #@   row 1
+  #@   col 1
   has key reference: string
+
+  # Account the transaction is posted against.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Account"
+  #@ glossary:
+  #@   label "Account"
+  #@ form:
+  #@   row 1
+  #@   col 2
   has account: one Account
+
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Transaction type"
+  #@ glossary:
+  #@   label "Transaction type"
+  #@ form:
+  #@   widget select
+  #@   row 2
+  #@   col 1
   has transactionType: one TransactionType
+
+  # Amount moved, in cents.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Amount (cents)"
+  #@ glossary:
+  #@   label "Amount (cents)"
+  #@   definition "The amount of money moved, in cents."
+  #@ form:
+  #@   label "Amount (cents)"
+  #@   help "Whole cents: 120000 means 1,200.00."
+  #@   row 2
+  #@   col 2
   has amountCents: one int
+
   # amountQuantity carries the same amount as a quantity(...) value, so it
   # can be compared/converted across currencies (quantity(1200 USD) and
   # quantity(3000 EUR) are on the same `currency` dimension and add/convert
   # like `1 km + 500 m` would).
+  #@ form:
+  #@   label "Amount with currency"
+  #@   help "Optional: the same amount as a currency quantity, e.g. 1200 USD."
+  #@   row 3
   has amountQuantity: optional float
+
+  # Date the transaction was posted, as YYYY-MM-DD.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Posted date"
+  #@ glossary:
+  #@   label "Posted date"
+  #@ form:
+  #@   placeholder "2026-07-01"
+  #@   help "Format YYYY-MM-DD."
+  #@   row 4
   has postedDate: one string
+
+  # Free-text memo.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Note"
+  #@ form:
+  #@   widget textarea
+  #@   placeholder "Monthly rent"
+  #@   row 5
   has note: optional string
 
+# Derived: a transaction over 100000 cents (see flag_large_transaction).
+#@ sparnatural
+#@ glossary:
+#@   label "Large transaction"
+#@   definition "A transaction over 1,000.00, flagged for fraud review; set by a rule."
 concept LargeTransaction
+
+# Derived: an account marked overdrawn (see flag_overdrawn).
+#@ sparnatural
+#@ glossary:
+#@   label "Overdrawn account"
+#@   definition "An account whose balance is below zero and needs an overdraft notice; set by a rule."
 concept OverdrawnAccount
 
 fact checking a Account

@@ -1,4 +1,9 @@
 # Letter grade recorded for a completed enrollment.
+#@ sparnatural
+#@ glossary:
+#@   label "Grade"
+#@   alt_label "Letter grade"
+#@   definition "The letter grade, from A to F, a student received for a completed enrollment."
 concept Grade:
   has key code: string
 
@@ -9,6 +14,11 @@ concept Grade:
     D [code "D"]
     F [code "F"]
 
+# An academic department that runs courses and hosts students and staff.
+#@ sparnatural
+#@ glossary:
+#@   label "Department"
+#@   definition "An academic unit of the university, such as Computer Science, Mathematics or Physics."
 concept Department:
   has key code: string
 
@@ -18,36 +28,268 @@ concept Department:
     PHYSICS [code "physics"]
 
 # A person enrolled in the university.
+#@ sparnatural
+#@ glossary:
+#@   label "Student"
+#@   definition "A person enrolled at the university, identified by their student ID."
+#@ form:
+#@   title "Register a student"
+#@   display lastName
 concept Student:
+  # University-issued student identifier.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Student ID"
+  #@ glossary:
+  #@   label "Student ID"
+  #@   definition "The identifier the university issues to a student; it is unique."
+  #@ form:
+  #@   label "Student ID"
+  #@   placeholder "S-2001"
+  #@   row 1
   has key studentId: string
+
+  #@ sparnatural:
+  #@   widget text
+  #@   label "First name"
+  #@ glossary:
+  #@   label "First name"
+  #@ form:
+  #@   placeholder "Ada"
+  #@   row 2
+  #@   col 1
   has firstName: one string
+
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Last name"
+  #@ glossary:
+  #@   label "Last name"
+  #@ form:
+  #@   placeholder "Lovelace"
+  #@   row 2
+  #@   col 2
   has lastName: one string
+
+  # Department the student majors in.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Major"
+  #@ glossary:
+  #@   label "Major"
+  #@   definition "The department in which the student takes their main field of study."
+  #@ form:
+  #@   widget select
+  #@   row 3
   has major: one Department
 
 # A person teaching one or more courses.
+#@ sparnatural
+#@ glossary:
+#@   label "Instructor"
+#@   alt_label "Teacher"
+#@   alt_label "Lecturer"
+#@   definition "A member of staff who teaches one or more courses."
+#@ form:
+#@   title "Add an instructor"
+#@   display name
 concept Instructor:
+  # Staff identifier of the instructor.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Employee ID"
+  #@ glossary:
+  #@   label "Employee ID"
+  #@ form:
+  #@   label "Employee ID"
+  #@   placeholder "EMP-001"
+  #@   row 1
+  #@   col 1
   has key employeeId: string
+
+  # Full name, as shown in course listings.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Name"
+  #@ glossary:
+  #@   label "Name"
+  #@ form:
+  #@   label "Full name"
+  #@   placeholder "Alan Turing"
+  #@   row 1
+  #@   col 2
   has name: one string
+
+  # Department the instructor belongs to.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Department"
+  #@ glossary:
+  #@   label "Department"
+  #@ form:
+  #@   widget select
+  #@   row 2
   has department: one Department
 
 # A course offering that can be taken by students.
+#@ sparnatural
+#@ glossary:
+#@   label "Course"
+#@   alt_label "Class"
+#@   definition "A unit of teaching offered by a department, worth a number of credits."
+#@ form:
+#@   title "Add a course"
+#@   display title
 concept Course:
+  # Catalogue code of the course, e.g. CS101.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Course code"
+  #@ glossary:
+  #@   label "Course code"
+  #@ form:
+  #@   label "Course code"
+  #@   placeholder "CS101"
+  #@   group "Course"
+  #@   row 1
+  #@   col 1
   has key code: string
+
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Title"
+  #@ glossary:
+  #@   label "Title"
+  #@ form:
+  #@   placeholder "Introduction to Computer Science"
+  #@   group "Course"
+  #@   row 1
+  #@   col 2
   has title: one string
+
+  # Department that offers the course.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Department"
+  #@ glossary:
+  #@   label "Department"
+  #@ form:
+  #@   widget select
+  #@   group "Course"
+  #@   row 2
+  #@   col 1
   has department: one Department
+
+  # Credits a student earns by completing the course.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Credits"
+  #@ glossary:
+  #@   label "Credits"
+  #@   definition "The number of credits a student earns by completing the course."
+  #@ form:
+  #@   help "Credits earned on completion."
+  #@   group "Course"
+  #@   row 2
+  #@   col 2
   has credits: one int
+
+  # Instructor who teaches the course.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Instructor"
+  #@ glossary:
+  #@   label "Instructor"
+  #@ form:
+  #@   group "Teaching"
+  #@   row 3
   has instructor: one Instructor
+
+  # Courses that must be completed first.
   # prerequisites is repeatable — a course can require several others.
-  has prerequisites: Course
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Prerequisite"
+  #@ glossary:
+  #@   label "Prerequisite"
+  #@   definition "A course a student must complete before taking this one."
+  #@ form:
+  #@   label "Prerequisites"
+  #@   help "Courses a student must complete first, if any."
+  #@   group "Teaching"
+  #@   row 4
+  has prerequisites: optional Course
 
 # A student's registration in one course for one term.
+#@ sparnatural
+#@ glossary:
+#@   label "Enrollment"
+#@   alt_label "Registration"
+#@   definition "A student's registration in one course for one term, with the grade once it is recorded."
+#@ form:
+#@   title "Enroll a student"
 concept Enrollment:
+  # Student who registered.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Student"
+  #@ glossary:
+  #@   label "Student"
+  #@ form:
+  #@   row 1
+  #@   col 1
   has student: one Student
+
+  # Course the student registered in.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Course"
+  #@ glossary:
+  #@   label "Course"
+  #@ form:
+  #@   row 1
+  #@   col 2
   has course: one Course
+
+  # Academic term, written year-season, e.g. 2026-Spring.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Term"
+  #@ glossary:
+  #@   label "Term"
+  #@   definition "The academic term of the enrollment, written year-season such as 2026-Spring."
+  #@ form:
+  #@   placeholder "2026-Spring"
+  #@   help "Year and season, such as 2026-Spring or 2026-Fall."
+  #@   row 2
+  #@   col 1
   has term: one string
+
+  # Final grade; left empty until the course is completed.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Grade"
+  #@ glossary:
+  #@   label "Grade"
+  #@ form:
+  #@   widget select
+  #@   help "Leave empty until the course is completed."
+  #@   row 2
+  #@   col 2
   has grade: optional Grade
 
+# Derived: a student with at least one A grade (see flag_honors_student).
+#@ sparnatural
+#@ glossary:
+#@   label "Honors student"
+#@   definition "A student who earned an A in at least one enrollment; set by a rule, not entered by hand."
 concept HonorsStudent
+
+# Derived: a course with at least one prerequisite (see flag_advanced_course).
+#@ sparnatural
+#@ glossary:
+#@   label "Advanced course"
+#@   definition "A course that requires at least one prerequisite; set by a rule, not entered by hand."
 concept AdvancedCourse
 
 fact turing a Instructor

@@ -17,6 +17,11 @@ The stops and lines of a fictional French city's tram and bus network. It is the
 - Look at the `lat` and `long` ranges on `Stop`, such as `[ >= -90, <= 90 ]`.
 - Open `validate/bad/latitude_out_of_range.ttl`. It has a stop with latitude 145.7598. The matching `.expect` file holds the error: `Value is not <= "90"`.
 
+## Annotations
+
+`network.dlf` carries `#@` annotations for the Agrafe tools. Pangloss shows a glossary entry for every concept, field and property, including `serves`, `connected_to` and `reachable_from`. Eqlat lets you start a query from a stop or a line and filter on code, name, zone, mode or step-free access. Formol gives an "Add a stop" form with a Location section. Relations declared with `property` (`serves`, `connected_to`...) carry `#@ sparnatural` too, but `radeau sparna` does not list top-level properties yet.
+
+
 ## Learn more
 
 - `one of:` enumerations (`FareZone`, `Mode`)

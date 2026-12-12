@@ -1,4 +1,9 @@
 # A role a person can hold within a team.
+#@ sparnatural
+#@ glossary:
+#@   label "Role"
+#@   alt_label "Job role"
+#@   definition "The function a person holds within a team: engineer, designer, product manager or lead."
 concept Role:
   has key code: string
 
@@ -10,20 +15,121 @@ concept Role:
 
 # Local stand-in for the identity record. Once dolfin supports import,
 # this would be `import person.Person` instead of a local declaration.
+#@ sparnatural
+#@ glossary:
+#@   label "Person"
+#@   alt_label "Employee"
+#@   alt_label "Team member"
+#@   definition "A person in the organisation, identified by their email address and holding one role."
+#@ form:
+#@   title "Add a person"
+#@   display lastName
 concept Person:
+  # Unique, stable identifier of the person.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Email"
+  #@ glossary:
+  #@   label "Email"
+  #@   definition "The person's email address; it identifies them."
+  #@ form:
+  #@   label "Email address"
+  #@   widget email
+  #@   placeholder "jane@example.com"
+  #@   row 1
   has key email: string
+
+  #@ sparnatural:
+  #@   widget text
+  #@   label "First name"
+  #@ glossary:
+  #@   label "First name"
+  #@ form:
+  #@   placeholder "Jane"
+  #@   row 2
+  #@   col 1
   has firstName: one string
+
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Last name"
+  #@ glossary:
+  #@   label "Last name"
+  #@ form:
+  #@   placeholder "Doe"
+  #@   row 2
+  #@   col 2
   has lastName: one string
+
+  # The person's function in the team.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Role"
+  #@ glossary:
+  #@   label "Role"
+  #@ form:
+  #@   widget select
+  #@   default ENGINEER
+  #@   row 3
   has role: one Role
 
 # A group of people working toward shared goals.
+#@ sparnatural
+#@ glossary:
+#@   label "Team"
+#@   alt_label "Squad"
+#@   definition "A group of people working toward shared goals under one accountable lead."
+#@ form:
+#@   title "Create a team"
+#@   display name
 concept Team:
+  # Unique name of the team.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Name"
+  #@ glossary:
+  #@   label "Team name"
+  #@ form:
+  #@   label "Team name"
+  #@   placeholder "Platform"
+  #@   row 1
+  #@   col 1
   has key name: string
+
   # lead is the single accountable owner; members is the full roster (lead included).
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Lead"
+  #@ glossary:
+  #@   label "Team lead"
+  #@   definition "The single person accountable for the team."
+  #@ form:
+  #@   label "Team lead"
+  #@   row 1
+  #@   col 2
   has lead: one Person
+
+  # Everyone on the team, the lead included.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Member"
+  #@ glossary:
+  #@   label "Members"
+  #@   alt_label "Roster"
+  #@   definition "Everyone who belongs to the team, the lead included."
+  #@ form:
+  #@   help "Include the team lead too."
+  #@   row 2
   has members: some Person
 
 # reportsTo is the formal org-chart line from an individual contributor to their lead.
+#@ sparnatural:
+#@   widget autocomplete
+#@   label "Reports to"
+#@ glossary:
+#@   label "Reports to"
+#@   alt_label "Manager"
+#@   definition "The formal org-chart line from a person to the lead they report to."
 property reports_to: Person -> Person
 
 fact priya a Person

@@ -2,13 +2,25 @@
 # EV, industrial (> 2 kWh) and light-means-of-transport battery placed on the
 # EU market from February 2027 (Regulation (EU) 2023/1542, Art. 77, Annex XIII).
 
+# The market segment a battery is designed for; each has its own passport duties.
+#@ sparnatural
+#@ glossary:
+#@   label "Battery category"
+#@   definition "The regulatory category of a battery: electric vehicle, industrial (over 2 kWh) or light means of transport."
 concept BatteryCategory:
   one of:
     ElectricVehicle
     Industrial
     LightMeansOfTransport
 
+# The cell chemistry of a battery model.
+#@ sparnatural
+#@ glossary:
+#@   label "Chemistry"
+#@   alt_label "Cell chemistry"
+#@   definition "The electrochemical family of the cells, such as NMC, NCA, LFP or sodium-ion."
 concept Chemistry:
+  # Short industry code, e.g. LFP or Na-ion.
   has key code: string
 
   one of:
@@ -17,24 +29,114 @@ concept Chemistry:
     LFP [code "LFP"]
     SodiumIon [code "Na-ion"]
 
+# A country where manufacturers are based and plants operate.
+#@ sparnatural
+#@ glossary:
+#@   label "Country"
+#@   definition "A sovereign country, identified by its ISO 3166-1 alpha-2 code."
 concept Country:
+  # Two-letter ISO 3166-1 code, e.g. FR.
+  #@ glossary:
+  #@   label "ISO code"
+  #@   definition "The two-letter ISO 3166-1 alpha-2 code of the country."
   has key isoCode: string
+
+  # Common English name of the country.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Name"
+  #@ glossary:
+  #@   label "Country name"
   has name: one string
 
+# The company that places a battery on the EU market under its name.
+#@ sparnatural
+#@ glossary:
+#@   label "Manufacturer"
+#@   alt_label "Economic operator"
+#@   definition "The company that manufactures a battery and places it on the EU market under its own name."
 concept Manufacturer:
+  # Registered company name.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Name"
+  #@ glossary:
+  #@   label "Manufacturer name"
   has key name: string
+
+  # Country where the manufacturer is established.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Country"
+  #@ glossary:
+  #@   label "Country"
+  #@   definition "The country where the manufacturer is established."
   has country: one Country
 
+# A factory where batteries are assembled.
+#@ sparnatural
+#@ glossary:
+#@   label "Manufacturing plant"
+#@   alt_label "Factory"
+#@   alt_label "Gigafactory"
+#@   definition "A factory where batteries are assembled, operated by a manufacturer in a given country."
 concept ManufacturingPlant:
+  # Name of the plant.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Name"
+  #@ glossary:
+  #@   label "Plant name"
   has key name: string
+
+  # Manufacturer that runs the plant.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Operated by"
+  #@ glossary:
+  #@   label "Operated by"
+  #@   definition "The manufacturer that runs the plant."
   has operatedBy: one Manufacturer
+
+  # Country where the plant is located.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Country"
+  #@ glossary:
+  #@   label "Country"
+  #@   definition "The country where the plant is located."
   has country: one Country
 
 # Share of a critical raw material recovered from recycling (Art. 8).
+#@ sparnatural
+#@ glossary:
+#@   label "Recycled content"
+#@   definition "The share of one critical raw material in a battery model that comes from recycling."
+#@   scope_note "Regulation (EU) 2023/1542, Art. 8, sets minimum shares for cobalt, lithium, nickel and lead from 2031."
 concept RecycledContent:
+  # The critical raw material concerned.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Material"
+  #@ glossary:
+  #@   label "Material"
+  #@   definition "The critical raw material whose recycled share is declared."
   has material: one CriticalMaterial
+
+  # Recycled share of that material, in percent (0-100).
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Recycled share (%)"
+  #@ glossary:
+  #@   label "Recycled share (%)"
+  #@   definition "The percentage of the material that comes from recycling."
   has sharePercent: one float
 
+# Raw materials whose recycled share must be declared.
+#@ sparnatural
+#@ glossary:
+#@   label "Critical raw material"
+#@   definition "A raw material whose recycled content must be declared in the passport: cobalt, lithium, nickel or lead."
 concept CriticalMaterial:
   one of:
     Cobalt
@@ -43,11 +145,44 @@ concept CriticalMaterial:
     Lead
 
 # Carbon footprint over the life cycle, excluding use phase (Art. 7).
+#@ sparnatural
+#@ glossary:
+#@   label "Carbon footprint"
+#@   definition "The greenhouse-gas emissions of a battery model over its life cycle, excluding the use phase."
+#@   scope_note "Regulation (EU) 2023/1542, Art. 7."
 concept CarbonFootprint:
+  # Total emissions for one battery, in kg CO2 equivalent.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Total (kg CO2e)"
+  #@ glossary:
+  #@   label "Total footprint"
+  #@   definition "The total life-cycle emissions of one battery, in kilograms of CO2 equivalent."
   has total: one mass
+
+  # Emissions per kWh of rated energy, in kg CO2e/kWh.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Per kWh (kg CO2e)"
+  #@ glossary:
+  #@   label "Footprint per kWh"
+  #@   definition "The life-cycle emissions divided by the rated energy, in kilograms of CO2 equivalent per kWh."
   has perKWh: one float
+
+  # Carbon footprint performance class, A (best) to E.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Performance class"
+  #@ glossary:
+  #@   label "Performance class"
+  #@   definition "The carbon footprint class of the model, from A (lowest emissions) to E."
   has performanceClass: one FootprintClass
 
+# Carbon footprint performance classes, A (best) to E (worst).
+#@ sparnatural
+#@ glossary:
+#@   label "Footprint class"
+#@   definition "A carbon footprint performance class, from A (lowest emissions) to E (highest)."
 concept FootprintClass:
   one of:
     ClassA
@@ -56,29 +191,219 @@ concept FootprintClass:
     ClassD
     ClassE
 
+# A battery design, shared by every battery built to it.
+#@ sparnatural
+#@ glossary:
+#@   label "Battery model"
+#@   alt_label "Battery design"
+#@   definition "A battery design from one manufacturer, with its technical, carbon and recycled-content data."
 concept BatteryModel:
+  # Manufacturer's model reference, e.g. VC-EV75.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Model ID"
+  #@ glossary:
+  #@   label "Model ID"
+  #@   definition "The manufacturer's reference for the battery model."
   has key modelId: string
+
+  # Market segment the model is designed for.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Category"
+  #@ glossary:
+  #@   label "Category"
   has category: one BatteryCategory
+
+  # Cell chemistry of the model.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Chemistry"
+  #@ glossary:
+  #@   label "Chemistry"
   has chemistry: one Chemistry
+
+  # Company that makes the model.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Manufacturer"
+  #@ glossary:
+  #@   label "Manufacturer"
   has manufacturer: one Manufacturer
+
+  # Rated energy capacity, in kWh.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Rated energy (kWh)"
+  #@ glossary:
+  #@   label "Rated energy"
+  #@   definition "The energy the battery can deliver when new, as declared by the manufacturer, in kWh."
   has ratedEnergy: one energy
+
+  # Maximum power the battery can deliver, in kW.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Peak power (kW)"
+  #@ glossary:
+  #@   label "Peak power"
+  #@   definition "The maximum power the battery can deliver, in kW."
   has peakPower: optional power
+
+  # Mass of the battery pack, in kg.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Mass (kg)"
+  #@ glossary:
+  #@   label "Mass"
+  #@   definition "The mass of the complete battery, in kilograms."
   has mass: one mass
+
+  # Nominal voltage, in volts.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Nominal voltage (V)"
+  #@ glossary:
+  #@   label "Nominal voltage"
+  #@   definition "The nominal voltage of the battery, in volts."
   has nominalVoltageV: one float
+
+  # Number of full charge-discharge cycles the model is expected to last.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Expected cycle life"
+  #@ glossary:
+  #@   label "Expected cycle life"
+  #@   definition "The number of full charge-discharge cycles the model is expected to last."
   has expectedCycleLife: one int
+
+  # Life-cycle carbon footprint of the model.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Carbon footprint"
+  #@ glossary:
+  #@   label "Carbon footprint"
   has carbonFootprint: one CarbonFootprint
-  has recycledContent: RecycledContent
-  has containsHazardousSubstance: string
+
+  # Recycled share of each declared critical raw material.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Recycled content"
+  #@ glossary:
+  #@   label "Recycled content"
+  has recycledContent: optional RecycledContent
+
+  # Hazardous substance the battery contains, other than mercury, cadmium or lead.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Hazardous substance"
+  #@ glossary:
+  #@   label "Hazardous substance"
+  #@   definition "A hazardous substance contained in the battery, such as its electrolyte."
+  has containsHazardousSubstance: optional string
 
 # One physical battery, identified by its unique passport ID (QR code).
+#@ sparnatural
+#@ glossary:
+#@   label "Battery"
+#@   definition "One physical battery placed on the EU market, identified by the unique ID of its digital passport."
+#@ form:
+#@   title "Register a battery"
+#@   display passportId
 concept Battery:
+  # Unique passport identifier, printed as a QR code on the battery.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Passport ID"
+  #@ glossary:
+  #@   label "Passport ID"
+  #@   alt_label "Unique identifier"
+  #@   definition "The unique identifier of the battery's digital passport, reachable through a QR code on the battery."
+  #@ form:
+  #@   label "Passport ID"
+  #@   placeholder "EU-BP-VC-EV75-01001"
+  #@   help "The unique identifier encoded in the QR code on the battery."
+  #@   row 1
   has key passportId: string
+
+  # Battery model this unit was built to.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Model"
+  #@ glossary:
+  #@   label "Model"
+  #@   definition "The battery model this unit was built to."
+  #@ form:
+  #@   label "Battery model"
+  #@   group "Production"
+  #@   row 2
+  #@   col 1
   has model: one BatteryModel
+
+  # Plant where this unit was built.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Plant"
+  #@ glossary:
+  #@   label "Plant"
+  #@   definition "The plant where this battery was built."
+  #@ form:
+  #@   label "Manufacturing plant"
+  #@   group "Production"
+  #@   row 2
+  #@   col 2
   has plant: one ManufacturingPlant
+
+  # Date of manufacture.
+  #@ sparnatural:
+  #@   widget date_range
+  #@   label "Manufactured on"
+  #@ glossary:
+  #@   label "Manufacturing date"
+  #@   definition "The date the battery was manufactured."
+  #@ form:
+  #@   label "Manufactured on"
+  #@   group "Production"
+  #@   row 3
   has manufacturedOn: one date
+
+  # Remaining capacity compared with a new battery, in percent.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "State of health (%)"
+  #@ glossary:
+  #@   label "State of health"
+  #@   alt_label "SoH"
+  #@   definition "The battery's remaining capacity compared with when it was new, in percent."
+  #@ form:
+  #@   label "State of health (%)"
+  #@   placeholder "92.5"
+  #@   help "Remaining capacity compared with a new battery, from 0 to 100."
+  #@   group "Condition"
+  #@   row 4
+  #@   col 1
   has stateOfHealthPercent: optional float
+
+  # Life-cycle status: original, repurposed, remanufactured or waste.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Status"
+  #@ glossary:
+  #@   label "Status"
+  #@   definition "Where the battery is in its life cycle: original, repurposed, remanufactured or waste."
+  #@ form:
+  #@   label "Status"
+  #@   widget select
+  #@   default Original
+  #@   group "Condition"
+  #@   row 4
+  #@   col 2
   has status: one BatteryStatus
 
+# Life-cycle status of a battery.
+#@ sparnatural
+#@ glossary:
+#@   label "Battery status"
+#@   definition "The life-cycle status of a battery: original, repurposed for another use, remanufactured, or waste."
 concept BatteryStatus:
   one of:
     Original
@@ -87,7 +412,18 @@ concept BatteryStatus:
     Waste
 
 # Flags computed by the rules below.
+# Used EV battery that is a good candidate for a second life (rule second_life_candidate).
+#@ sparnatural
+#@ glossary:
+#@   label "Second-life candidate"
+#@   definition "A used electric-vehicle battery, still original, with a state of health from 70 % up to 85 %: fit for repurposing rather than recycling."
 concept SecondLifeCandidate
+
+# Battery model at or below 60 kg CO2e per kWh (rule low_carbon_model).
+#@ sparnatural
+#@ glossary:
+#@   label "Low-carbon model"
+#@   definition "A battery model whose carbon footprint is at or below 60 kg CO2e per kWh."
 concept LowCarbonModel
 
 # A used EV battery still above 70 % state of health is worth repurposing

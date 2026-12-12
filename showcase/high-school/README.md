@@ -25,3 +25,7 @@ Run `term_averages`. Absences are left out of the average instead of counting as
 - `one of:` enumerations (`Day`, `RoomKind`) and `sub` concepts (`SchoolClass`, `HalfGroup`).
 - `none` in `unqualified_teacher`, and `average` and `count` in queries.
 - `XLSX` mappings with `sheet`, `header row 3` and `where:` filters.
+
+## Annotations
+
+Every concept carries a description and a `#@ glossary` label and definition, shown in Pangloss. `#@ sparnatural` exposes students, teachers, lessons, rooms, tests, results and the inferred timetable and mark problems in the eqlat query builder. `#@ form` gives Formol two entry forms, "Enrol a student" and "Enter a mark" (plus "Add a test"), where an empty mark means an absence, not a zero.

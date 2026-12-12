@@ -1,4 +1,9 @@
 # Urgency of a support ticket, driving the SLA clock.
+#@ sparnatural
+#@ glossary:
+#@   label "Ticket priority"
+#@   alt_label "Severity"
+#@   definition "How urgent a support ticket is, from low to urgent; it decides how fast it must be handled."
 concept TicketPriority:
   has key code: string
 
@@ -8,6 +13,11 @@ concept TicketPriority:
     HIGH [code "high"]
     URGENT [code "urgent"]
 
+# Where a ticket is in its lifecycle, from opened to closed.
+#@ sparnatural
+#@ glossary:
+#@   label "Ticket status"
+#@   definition "Where a ticket is in its lifecycle: open, in progress, waiting on the customer, resolved or closed."
 concept TicketStatus:
   has key code: string
 
@@ -19,33 +29,232 @@ concept TicketStatus:
     CLOSED [code "closed"]
 
 # A support agent who can be assigned tickets.
+#@ sparnatural
+#@ glossary:
+#@   label "Support agent"
+#@   definition "A member of the support team who can be assigned tickets to work on."
+#@ form:
+#@   title "Add a support agent"
+#@   display name
 concept Agent:
+  # Work email of the agent; identifies them.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Email"
+  #@ glossary:
+  #@   label "Email"
+  #@ form:
+  #@   label "Email address"
+  #@   widget email
+  #@   placeholder "maria@example.com"
+  #@   row 1
+  #@   col 1
   has key email: string
+
+  # Full name of the agent.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Name"
+  #@ glossary:
+  #@   label "Agent name"
+  #@ form:
+  #@   label "Full name"
+  #@   placeholder "Maria Santos"
+  #@   row 1
+  #@   col 2
   has name: one string
+
   # activeTicketCount is maintained by the ticketing system, not derived here.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Active tickets"
+  #@ glossary:
+  #@   label "Active ticket count"
+  #@   definition "How many tickets the agent is currently working on."
+  #@ form:
+  #@   label "Active tickets"
+  #@   default 0
+  #@   help "Kept up to date by the ticketing system."
+  #@   edit owner
+  #@   row 2
   has activeTicketCount: one int
 
 # A customer-facing account raising tickets.
+#@ sparnatural
+#@ glossary:
+#@   label "Customer"
+#@   alt_label "Account"
+#@   definition "A customer account whose users raise support tickets."
+#@ form:
+#@   title "Add a customer"
+#@   display companyName
 concept Customer:
+  # Account identifier, e.g. ACC-500.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Account ID"
+  #@ glossary:
+  #@   label "Account ID"
+  #@ form:
+  #@   label "Account ID"
+  #@   placeholder "ACC-500"
+  #@   row 1
+  #@   col 1
   has key accountId: string
+
+  # Name of the customer's company.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Company"
+  #@ glossary:
+  #@   label "Company name"
+  #@ form:
+  #@   placeholder "Acme Corp"
+  #@   row 1
+  #@   col 2
   has companyName: one string
+
   # tier drives which SLA thresholds apply to their tickets.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Tier"
+  #@ glossary:
+  #@   label "Support tier"
+  #@   definition "The customer's service level, which decides the SLA thresholds applied to their tickets."
+  #@ form:
+  #@   label "Support tier"
+  #@   placeholder "enterprise"
+  #@   row 2
   has tier: one string
 
 # A single support request and its resolution lifecycle.
+#@ sparnatural
+#@ glossary:
+#@   label "Ticket"
+#@   alt_label "Support request"
+#@   alt_label "Case"
+#@   definition "A single support request raised by a customer, tracked from opening to resolution."
+#@ form:
+#@   title "Open a ticket"
+#@   display ticketNumber
 concept Ticket:
+  # Ticket reference, e.g. TCK-9001.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Ticket number"
+  #@ glossary:
+  #@   label "Ticket number"
+  #@ form:
+  #@   placeholder "TCK-9001"
+  #@   row 1
+  #@   col 1
   has key ticketNumber: string
+
+  # The customer who raised the ticket.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Customer"
+  #@ glossary:
+  #@   label "Customer"
+  #@   definition "The customer account that raised the ticket."
+  #@ form:
+  #@   row 1
+  #@   col 2
   has customer: one Customer
+
+  # One-line summary of the problem.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Subject"
+  #@ glossary:
+  #@   label "Subject"
+  #@ form:
+  #@   placeholder "Users cannot log in after 09:00 UTC"
+  #@   row 2
   has subject: one string
+
+  # How urgent the ticket is.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Priority"
+  #@ glossary:
+  #@   label "Priority"
+  #@ form:
+  #@   widget select
+  #@   default NORMAL
+  #@   group "Handling"
+  #@   row 4
+  #@   col 1
   has priority: one TicketPriority
+
+  # Where the ticket is in its lifecycle.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Status"
+  #@ glossary:
+  #@   label "Status"
+  #@ form:
+  #@   widget select
+  #@   default OPEN
+  #@   group "Handling"
+  #@   row 4
+  #@   col 2
   has status: one TicketStatus
+
+  # The agent working on the ticket, if any.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Assigned agent"
+  #@ glossary:
+  #@   label "Assigned agent"
+  #@   definition "The support agent currently responsible for the ticket."
+  #@ form:
+  #@   help "Leave empty to put the ticket in the unassigned queue."
+  #@   group "Handling"
+  #@   row 5
+  #@   col 1
   has assignedAgent: optional Agent
+
   # hoursOpen is a simple stand-in for a real elapsed-time computation.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Hours open"
+  #@ glossary:
+  #@   label "Hours open"
+  #@   definition "How many hours the ticket has been open; compared to SLA thresholds."
+  #@ form:
+  #@   default 0
+  #@   group "Handling"
+  #@   row 5
+  #@   col 2
   has hoursOpen: one int
+
+  # Full description of the problem.
+  #@ form:
+  #@   widget textarea
+  #@   placeholder "What happened, what was expected, steps to reproduce"
+  #@   row 3
   has description: optional string
 
+# An urgent open ticket past its SLA; set by the flag_sla_breach rule.
+#@ sparnatural
+#@ glossary:
+#@   label "SLA breach"
+#@   definition "An urgent ticket still open more than two hours after it was raised."
 concept SLABreach
+
+# A high-priority ticket left open too long; set by the flag_needs_escalation rule.
+#@ sparnatural
+#@ glossary:
+#@   label "Needs escalation"
+#@   definition "A high-priority ticket open for more than 24 hours that must be escalated."
 concept NeedsEscalation
+
+# An open ticket with nobody assigned; set by the flag_unassigned rule.
+#@ sparnatural
+#@ glossary:
+#@   label "Unassigned ticket"
+#@   definition "An open ticket that no support agent has been assigned to yet."
 concept Unassigned
 
 fact maria a Agent

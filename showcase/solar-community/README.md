@@ -32,20 +32,20 @@ bytes.
 
 | Feature | Where | Compiles to |
 |---|---|---|
-| Dimension-typed fields | community.dlf:45, 47 (`energy`, `power`) | `sh:node` dimension check, `dq:dimension "L2.M1.T-2"` |
-| Closed set with fixed fields and a key | community.dlf:12-18 (`Feeder`) | `owl:oneOf`, `community:Feeder_DEPART_A community:max_injection "60"^^<…/unit/kW>` |
-| `has key` (14-digit PDL) | community.dlf:22 | `owl:hasKey`, SHACL key rule |
-| Two-field `key:` block (site + day) | community.dlf:39-41 | `CONSTRUCT { $this owl:sameAs ?o }`, a "two values via key merge" `sh:sparql` per field |
-| `property` for a computed quantity | community.dlf:73 | `owl:DatatypeProperty`, no shape (Limitations, B) |
-| Plain rule, stratum 0 | community.dlf:77 (`producer`) | N3 rule, `sh:SPARQLRule` |
-| `sum` in a rule, mixed units, value in `then:` | community.dlf:87 (`monthly_import_total`) | `CONSTRUCT` + grouped sub-`SELECT`, below |
-| `max` in a rule, literal threshold | community.dlf:100-128 (`over_contract_*`) | `MAX(?_v1)`, then the `dq:` unfolding of `> quantity(6 kW)` |
-| `count distinct` over a derived class | community.dlf:132 (`crowded_feeder`) | `OPTIONAL { SELECT … COUNT(DISTINCT ?site) }` + `COALESCE(?_c0, 0)`; N3 `log:collectAllIn` |
-| `count` over an empty group is 0 | community.dlf:146 (`idle_installation`) | `COALESCE(?_c0, 0)`; no N3 (a second local variable) |
-| `average` + boolean + date filter | community.dlf:159 (`low_average_school`) | `AVG(?_v1)`, `?_v9 >= "2026-07-06"^^xsd:date` inside the sub-`SELECT` |
-| Unit-aware comparison in a rule | community.dlf:171, 177 (`invalid_*`) | N3 `?_v10 dq:lessThan "0"^^<…/unit/W.h>` |
-| Rule → class → `minCount` violation | community.dlf:66 (`InvalidReading`) | `sh:targetClass community:InvalidReading ; sh:minCount 1` |
-| Aggregate cycle (comment) | community.dlf:183-201 | `Unstratifiable negation cycle`, below |
+| Dimension-typed fields | community.dlf:229, 246 (`energy`, `power`) | `sh:node` dimension check, `dq:dimension "L2.M1.T-2"` |
+| Closed set with fixed fields and a key | community.dlf:24-45 (`Feeder`) | `owl:oneOf`, `community:Feeder_DEPART_A community:max_injection "60"^^<…/unit/kW>` |
+| `has key` (14-digit PDL) | community.dlf:73 | `owl:hasKey`, SHACL key rule |
+| Two-field `key:` block (site + day) | community.dlf:195-211 | `CONSTRUCT { $this owl:sameAs ?o }`, a "two values via key merge" `sh:sparql` per field |
+| `property` for a computed quantity | community.dlf:311 | `owl:DatatypeProperty`, no shape (Limitations, B) |
+| Plain rule, stratum 0 | community.dlf:315 (`producer`) | N3 rule, `sh:SPARQLRule` |
+| `sum` in a rule, mixed units, value in `then:` | community.dlf:325 (`monthly_import_total`) | `CONSTRUCT` + grouped sub-`SELECT`, below |
+| `max` in a rule, literal threshold | community.dlf:338-366 (`over_contract_*`) | `MAX(?_v1)`, then the `dq:` unfolding of `> quantity(6 kW)` |
+| `count distinct` over a derived class | community.dlf:370 (`crowded_feeder`) | `OPTIONAL { SELECT … COUNT(DISTINCT ?site) }` + `COALESCE(?_c0, 0)`; N3 `log:collectAllIn` |
+| `count` over an empty group is 0 | community.dlf:384 (`idle_installation`) | `COALESCE(?_c0, 0)`; no N3 (a second local variable) |
+| `average` + boolean + date filter | community.dlf:397 (`low_average_school`) | `AVG(?_v1)`, `?_v9 >= "2026-07-06"^^xsd:date` inside the sub-`SELECT` |
+| Unit-aware comparison in a rule | community.dlf:409, 415 (`invalid_*`) | N3 `?_v10 dq:lessThan "0"^^<…/unit/W.h>` |
+| Rule → class → `minCount` violation | community.dlf:294 (`InvalidReading`) | `sh:targetClass community:InvalidReading ; sh:minCount 1` |
+| Aggregate cycle (comment) | community.dlf:421-439 | `Unstratifiable negation cycle`, below |
 | CSV mapping, one per unit, `where:` | readings.dlf:12, 25, 39, 53 | `"5951"^^<…/unit/W.h>`, `"4.1"^^<…/unit/h.kW>`, `"0.155"^^<…/unit/MW.h>` |
 | `as boolean`, `as date`, `as quantity(kW)` | readings.dlf:21-24 | `xsd:boolean`, `xsd:date`, `"4"^^<…/unit/kW>` (the CSV says `4.0`) |
 | `group by` + two `sum`s | queries.dlf:5-12 | `GROUP BY ?feeder`, `SUM(?exp)` (Limitations, hospital-pharmacy E) |
@@ -134,7 +134,7 @@ every rule that derives it, and a rule that reads a keyed class comes after that
 The `over_contract_*` rules aggregate readings too, but they read no class, only properties that no rule derives,
 so they stay in stratum 0.
 
-The comment block at community.dlf:183 adds a rule `crowded_members` (a site on a crowded feeder is a Producer).
+The comment block at community.dlf:421 adds a rule `crowded_members` (a site on a crowded feeder is a Producer).
 `crowded_feeder` counts Producers to derive CrowdedFeeder, and `crowded_members` derives Producers from it. In a
 scratch copy with that rule, `radeau build --emit shacl` reports:
 
@@ -190,6 +190,14 @@ Escoffier's first August reading. `validate/bad/` has one violation per file:
   so the key merges it with the CSV row. It has a different `imported` and a different `working_day`. The merge
   check reports `working_day has two values via key merge with …` (`SPARQLConstraintComponent`). It does not
   report the import (Limitations, C).
+
+## Annotations
+
+`community.dlf` carries `#@` annotations for the Agrafe tools. Pangloss shows a glossary entry (label, synonyms,
+definition) for every concept and field. Eqlat lets you start a query from a site, feeder, installation or daily
+reading, or from one of the inferred classes (producer, over contract, crowded feeder...). Formol gives two entry
+forms: register a site (with a Grid connection section) and commission a PV installation. Daily readings come from
+the data hub, so they have no form.
 
 ## Commands
 

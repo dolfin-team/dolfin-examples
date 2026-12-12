@@ -7,30 +7,154 @@
 
 prefix <https://www.dolfin.fr/showcase/high-school/school#> as hs
 
+# A test set to a class in one subject, on a given day.
+#@ sparnatural
+#@ glossary:
+#@   label "Test"
+#@   alt_label "Assessment"
+#@   definition "A written test set to a whole class in one subject, on a given day."
+#@ form:
+#@   title "Add a test"
+#@   display title
 concept Test:
+  # Identifier of the test in the gradebook, e.g. T01.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Test ID"
+  #@ glossary:
+  #@   label "Test ID"
+  #@ form:
+  #@   label "Test ID"
+  #@   placeholder "T01"
+  #@   row 1
+  #@   col 1
   has key testId: string
+
+  # The day the test was sat.
+  #@ sparnatural:
+  #@   widget date_range
+  #@   label "Taken on"
+  #@ glossary:
+  #@   label "Taken on"
+  #@   definition "The day the class sat the test."
+  #@ form:
+  #@   label "Date"
+  #@   row 1
+  #@   col 2
   has takenOn: one date
+
+  # The class that sat the test.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Class"
+  #@ glossary:
+  #@   label "For class"
+  #@   definition "The class that sat the test."
+  #@ form:
+  #@   label "Class"
+  #@   row 2
+  #@   col 1
   has forClass: one school.SchoolClass
+
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Subject"
+  #@ glossary:
+  #@   label "Subject"
+  #@ form:
+  #@   label "Subject"
+  #@   row 2
+  #@   col 2
   has subject: one school.Subject
+
+  # What the test was about, e.g. "Quadratic functions".
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Title"
+  #@ glossary:
+  #@   label "Title"
+  #@ form:
+  #@   label "Title"
+  #@   placeholder "Quadratic functions"
+  #@   row 3
   has title: one string
 
 # One student's outcome at one test.
+#@ sparnatural
+#@ glossary:
+#@   label "Test result"
+#@   alt_label "Mark"
+#@   definition "One student's outcome at one test: a mark out of 20, or none when the student was absent."
+#@ form:
+#@   title "Enter a mark"
 concept TestResult:
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Test"
+  #@ glossary:
+  #@   label "Test"
+  #@ form:
+  #@   label "Test"
+  #@   row 1
+  #@   col 1
   has key test: Test
+
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Student"
+  #@ glossary:
+  #@   label "Student"
+  #@ form:
+  #@   label "Student"
+  #@   row 1
+  #@   col 2
   has key student: school.Student
+
+  # The mark out of 20; left empty for an absence, which is not a zero.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Mark /20"
+  #@ glossary:
+  #@   label "Mark"
+  #@   definition "The mark out of 20 the student got at the test; absent when the student missed it."
+  #@   scope_note "An absence has no mark at all, so it is left out of averages instead of counting as 0."
+  #@ form:
+  #@   label "Mark (out of 20)"
+  #@   placeholder "14.5"
+  #@   help "Leave empty if the student was absent: an absence is not a zero."
+  #@   row 2
   has mark: optional float
 
 # Missed the test: a TestResult without a mark.
+#@ sparnatural
+#@ glossary:
+#@   label "Absence"
+#@   definition "A test result for a student who missed the test; it carries no mark."
 concept Absence:
   sub TestResult
 
+# A result below 10 out of 20.
 # Inferred by the rules below.
+#@ sparnatural
+#@ glossary:
+#@   label "Failing result"
+#@   definition "A test result with a mark below 10 out of 20."
 concept FailingResult:
   sub TestResult
 
+# A mark above 20, most likely a typo in the gradebook.
+#@ sparnatural
+#@ glossary:
+#@   label "Invalid mark"
+#@   definition "A test result whose mark is above 20, the maximum."
 concept InvalidMark:
   sub TestResult
 
+# A result for a student who is not in the class that sat the test.
+#@ sparnatural
+#@ glossary:
+#@   label "Result outside class"
+#@   definition "A test result for a student who does not belong to the class that sat the test."
 concept ResultOutsideClass:
   sub TestResult
 

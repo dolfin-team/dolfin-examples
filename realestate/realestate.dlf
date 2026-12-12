@@ -1,4 +1,8 @@
 # The kind of dwelling being sold or rented.
+#@ sparnatural
+#@ glossary:
+#@   label "Property type"
+#@   definition "The kind of dwelling: house, apartment, condo or townhouse."
 concept PropertyType:
   has key code: string
 
@@ -9,6 +13,10 @@ concept PropertyType:
     TOWNHOUSE [code "townhouse"]
 
 # Where a listing sits in the sales pipeline.
+#@ sparnatural
+#@ glossary:
+#@   label "Listing status"
+#@   definition "Where a listing sits in the sales pipeline, from draft to sold or withdrawn."
 concept ListingStatus:
   has key code: string
 
@@ -20,37 +28,295 @@ concept ListingStatus:
     WITHDRAWN [code "withdrawn"]
 
 # A licensed real-estate agent.
+#@ sparnatural
+#@ glossary:
+#@   label "Agent"
+#@   alt_label "Realtor"
+#@   alt_label "Estate agent"
+#@   definition "A licensed real-estate professional who represents properties on the market."
+#@ form:
+#@   title "Register an agent"
+#@   display name
 concept Agent:
+  # The agent's licence number; identifies them.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "License number"
+  #@ glossary:
+  #@   label "License number"
+  #@   definition "The number of the agent's real-estate licence, unique to each agent."
+  #@ form:
+  #@   placeholder "LIC-4471"
+  #@   row 1
+  #@   col 1
   has key licenseNumber: string
+
+  # Full name of the agent.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Name"
+  #@ glossary:
+  #@   label "Agent name"
+  #@ form:
+  #@   label "Full name"
+  #@   placeholder "Jan Bergström"
+  #@   row 1
+  #@   col 2
   has name: one string
+
+  # Phone number buyers can call.
+  #@ form:
+  #@   placeholder "+46-70-000-0000"
+  #@   row 2
   has phone: optional string
 
 # A single piece of real estate.
+#@ sparnatural
+#@ glossary:
+#@   label "Property"
+#@   alt_label "Real estate"
+#@   alt_label "Dwelling"
+#@   definition "A single piece of real estate, identified by its street address."
+#@ form:
+#@   title "Add a property"
+#@   display address
 concept Property:
+  # Street address; identifies the property.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Address"
+  #@ glossary:
+  #@   label "Address"
+  #@ form:
+  #@   placeholder "12 River Walk, Portland"
+  #@   row 1
   has key address: string
+
+  # The kind of dwelling.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Property type"
+  #@ glossary:
+  #@   label "Property type"
+  #@ form:
+  #@   widget select
+  #@   default HOUSE
+  #@   row 2
+  #@   col 1
   has propertyType: one PropertyType
+
+  # Number of bedrooms.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Bedrooms"
+  #@ glossary:
+  #@   label "Bedrooms"
+  #@ form:
+  #@   group "Size"
+  #@   row 3
+  #@   col 1
   has bedrooms: one int
+
+  # Number of bathrooms; 0.5 counts a half bath (toilet and sink, no shower).
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Bathrooms"
+  #@ glossary:
+  #@   label "Bathrooms"
+  #@   definition "Number of bathrooms, where 0.5 counts a half bath with no shower or tub."
+  #@ form:
+  #@   help "Use .5 for a half bath, e.g. 2.5."
+  #@   group "Size"
+  #@   row 3
+  #@   col 2
   has bathrooms: one float
+
+  # Interior living area in square feet.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Square feet"
+  #@ glossary:
+  #@   label "Living area"
+  #@   alt_label "Square footage"
+  #@   definition "Interior living area of the property, in square feet."
+  #@ form:
+  #@   label "Living area (sq ft)"
+  #@   placeholder "2600"
+  #@   group "Size"
+  #@   row 4
+  #@   col 1
   has squareFeet: one int
+
+  # Year construction was completed.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Year built"
+  #@ glossary:
+  #@   label "Year built"
+  #@ form:
+  #@   placeholder "1998"
+  #@   group "Size"
+  #@   row 4
+  #@   col 2
   has yearBuilt: optional int
+
+  # The agent representing the property.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Agent"
+  #@ glossary:
+  #@   label "Listing agent"
+  #@   definition "The agent who represents the property on the market."
+  #@ form:
+  #@   label "Listing agent"
+  #@   row 2
+  #@   col 2
   has agent: one Agent
 
 # A property currently for sale or rent, with an asking price.
+#@ sparnatural
+#@ glossary:
+#@   label "Listing"
+#@   definition "A property put on the market, with its asking price, listing date and pipeline status."
+#@ form:
+#@   title "List a property"
+#@   display forProperty
 concept Listing:
+  # The property being put on the market.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Property"
+  #@ glossary:
+  #@   label "Listed property"
+  #@ form:
+  #@   label "Property"
+  #@   row 1
   has forProperty: one Property
+
+  # Where the listing is in the sales pipeline.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Status"
+  #@ glossary:
+  #@   label "Listing status"
+  #@ form:
+  #@   widget select
+  #@   default DRAFT
+  #@   row 2
+  #@   col 1
   has status: one ListingStatus
+
+  # Asking price, in cents to avoid rounding errors.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Asking price (cents)"
+  #@ glossary:
+  #@   label "Asking price"
+  #@   definition "The price the seller asks for, stored in cents."
+  #@ form:
+  #@   label "Asking price (cents)"
+  #@   help "In cents: $875,000.00 is 87500000."
+  #@   row 3
+  #@   col 1
   has askingPriceCents: one int
+
+  # Date the listing went on the market, as YYYY-MM-DD.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Listed on"
+  #@ glossary:
+  #@   label "Listing date"
+  #@ form:
+  #@   label "Listed on"
+  #@   placeholder "2026-05-01"
+  #@   help "Date in YYYY-MM-DD format."
+  #@   row 3
+  #@   col 2
   has listedDate: one string
 
 # A buyer's bid on a listing.
+#@ sparnatural
+#@ glossary:
+#@   label "Offer"
+#@   alt_label "Bid"
+#@   definition "A buyer's proposal to purchase a listed property at a given price."
+#@ form:
+#@   title "Record an offer"
+#@   display buyerName
 concept Offer:
+  # The listing the offer is made on.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Listing"
+  #@ glossary:
+  #@   label "Listing"
+  #@ form:
+  #@   row 1
   has listing: one Listing
+
+  # Name of the prospective buyer.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Buyer"
+  #@ glossary:
+  #@   label "Buyer name"
+  #@ form:
+  #@   label "Buyer name"
+  #@   placeholder "Morgan Reyes"
+  #@   see editor
+  #@   row 2
   has buyerName: one string
+
+  # Price offered, in cents.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Offer price (cents)"
+  #@ glossary:
+  #@   label "Offer price"
+  #@   definition "The price the buyer proposes to pay, stored in cents."
+  #@ form:
+  #@   label "Offer price (cents)"
+  #@   help "In cents: $850,000.00 is 85000000."
+  #@   row 3
+  #@   col 1
   has offerPriceCents: one int
+
+  # Date the offer was made, as YYYY-MM-DD.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Offer date"
+  #@ glossary:
+  #@   label "Offer date"
+  #@ form:
+  #@   placeholder "2026-06-10"
+  #@   help "Date in YYYY-MM-DD format."
+  #@   row 3
+  #@   col 2
   has offerDate: one string
+
+  # Whether the seller accepted the offer.
+  #@ glossary:
+  #@   label "Accepted"
+  #@   definition "True once the seller has accepted the offer."
+  #@ form:
+  #@   label "Accepted by seller"
+  #@   default false
+  #@   edit owner
+  #@   row 4
   has accepted: one boolean
 
+# A property over 3000 square feet; set by the flag_luxury rule.
+#@ sparnatural
+#@ glossary:
+#@   label "Luxury property"
+#@   definition "A property with more than 3000 square feet of living area."
 concept LuxuryProperty
+
+# An active listing flagged for a price review; set by the flag_stale_listing rule.
+#@ sparnatural
+#@ glossary:
+#@   label "Stale listing"
+#@   definition "An active listing that has not sold yet and is flagged for a price review."
 concept StaleListing
 
 fact janAgent a Agent

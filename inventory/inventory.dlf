@@ -1,4 +1,8 @@
 # Stage of an order's fulfillment.
+#@ sparnatural
+#@ glossary:
+#@   label "Order status"
+#@   definition "The stage an order has reached: pending, paid, shipped, delivered or cancelled."
 concept OrderStatus:
   has key code: string
 
@@ -10,36 +14,276 @@ concept OrderStatus:
     CANCELLED [code "cancelled"]
 
 # A physical location holding stock.
+#@ sparnatural
+#@ glossary:
+#@   label "Warehouse"
+#@   alt_label "Depot"
+#@   definition "A physical site where product stock is held and shipped from."
+#@ form:
+#@   title "Add a warehouse"
+#@   display code
 concept Warehouse:
+  # Short warehouse code, e.g. WH-EAST.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Warehouse code"
+  #@ glossary:
+  #@   label "Warehouse code"
+  #@ form:
+  #@   placeholder "WH-EAST"
+  #@   row 1
+  #@   col 1
   has key code: string
+
+  # City the warehouse is in.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "City"
+  #@ glossary:
+  #@   label "City"
+  #@ form:
+  #@   placeholder "Newark"
+  #@   row 1
+  #@   col 2
   has city: one string
 
 # A sellable item in the catalogue.
+#@ sparnatural
+#@ glossary:
+#@   label "Product"
+#@   alt_label "Item"
+#@   alt_label "SKU"
+#@   definition "A sellable item in the catalogue, identified by its SKU and stocked in one warehouse."
+#@ form:
+#@   title "Add a product"
+#@   display name
 concept Product:
+  # Stock-keeping unit: the product's unique code.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "SKU"
+  #@ glossary:
+  #@   label "SKU"
+  #@   alt_label "Stock-keeping unit"
+  #@   definition "The unique stock-keeping code of a product."
+  #@ form:
+  #@   label "SKU"
+  #@   placeholder "SKU-1001"
+  #@   group "Product"
+  #@   row 1
+  #@   col 1
   has key sku: string
+
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Name"
+  #@ glossary:
+  #@   label "Product name"
+  #@ form:
+  #@   placeholder "Mechanical Keyboard"
+  #@   group "Product"
+  #@   row 1
+  #@   col 2
   has name: one string
+
+  # Free-text catalogue category, e.g. Peripherals.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Category"
+  #@ glossary:
+  #@   label "Category"
+  #@ form:
+  #@   placeholder "Peripherals"
+  #@   group "Product"
+  #@   row 2
+  #@   col 1
   has category: optional string
+
+  # Unit price, in cents.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Price (cents)"
+  #@ glossary:
+  #@   label "Price (cents)"
+  #@   definition "The unit selling price, in cents."
+  #@ form:
+  #@   label "Price (cents)"
+  #@   help "Whole cents: 8999 means 89.99."
+  #@   group "Product"
+  #@   row 2
+  #@   col 2
   has priceCents: one int
+
+  # Warehouse holding the stock.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Warehouse"
+  #@ glossary:
+  #@   label "Warehouse"
+  #@ form:
+  #@   group "Stock"
+  #@   row 3
   has warehouse: one Warehouse
+
+  # Units currently in stock.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Quantity on hand"
+  #@ glossary:
+  #@   label "Quantity on hand"
+  #@   alt_label "Stock level"
+  #@   definition "The number of units currently in stock."
+  #@ form:
+  #@   default 0
+  #@   group "Stock"
+  #@   row 4
+  #@   col 1
   has quantityOnHand: one int
+
+  # Stock level at or below which the product must be reordered.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Reorder threshold"
+  #@ glossary:
+  #@   label "Reorder threshold"
+  #@   definition "The stock level at or below which the product is flagged for restocking."
+  #@ form:
+  #@   help "At or below this many units, the product is flagged as low stock."
+  #@   group "Stock"
+  #@   row 4
+  #@   col 2
   has reorderThreshold: one int
 
 # A buyer placing orders.
+#@ sparnatural
+#@ glossary:
+#@   label "Customer"
+#@   alt_label "Buyer"
+#@   definition "A person who places orders, identified by their email address."
+#@ form:
+#@   title "Add a customer"
+#@   display lastName
 concept Customer:
+  # Customer's email address; identifies them.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Email"
+  #@ glossary:
+  #@   label "Email"
+  #@ form:
+  #@   label "Email address"
+  #@   widget email
+  #@   placeholder "dana@example.com"
+  #@   row 1
   has key email: string
+
+  #@ sparnatural:
+  #@   widget text
+  #@   label "First name"
+  #@ glossary:
+  #@   label "First name"
+  #@ form:
+  #@   placeholder "Dana"
+  #@   row 2
+  #@   col 1
   has firstName: one string
+
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Last name"
+  #@ glossary:
+  #@   label "Last name"
+  #@ form:
+  #@   placeholder "Whitfield"
+  #@   row 2
+  #@   col 2
   has lastName: one string
 
 # A single purchase, made up of one or more line items.
+#@ sparnatural
+#@ glossary:
+#@   label "Order"
+#@   alt_label "Purchase"
+#@   definition "A single purchase by a customer, made up of one or more products."
+#@ form:
+#@   title "Place an order"
+#@   display orderNumber
 concept Order:
+  # Unique order number.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Order number"
+  #@ glossary:
+  #@   label "Order number"
+  #@ form:
+  #@   placeholder "ORD-1001"
+  #@   row 1
+  #@   col 1
   has key orderNumber: string
+
+  # Customer who placed the order.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Customer"
+  #@ glossary:
+  #@   label "Customer"
+  #@ form:
+  #@   row 1
+  #@   col 2
   has customer: one Customer
+
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Status"
+  #@ glossary:
+  #@   label "Order status"
+  #@ form:
+  #@   widget select
+  #@   default PENDING
+  #@   row 2
+  #@   col 1
   has status: one OrderStatus
+
+  # Products ordered.
   # items is repeatable — one entry per line item on the order.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Item"
+  #@ glossary:
+  #@   label "Item"
+  #@   alt_label "Line item"
+  #@   definition "A product included in the order; one entry per line item."
+  #@ form:
+  #@   label "Items"
+  #@   help "Add one entry per product ordered."
+  #@   row 3
   has items: some Product
+
+  # Date the order was placed, as YYYY-MM-DD.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Placed date"
+  #@ glossary:
+  #@   label "Placed date"
+  #@ form:
+  #@   placeholder "2026-07-01"
+  #@   help "Format YYYY-MM-DD."
+  #@   row 2
+  #@   col 2
   has placedDate: one string
 
+# Derived: a product at or below its reorder threshold (see flag_low_stock).
+#@ sparnatural
+#@ glossary:
+#@   label "Low-stock product"
+#@   definition "A product whose stock is at or below its reorder threshold; set by a rule."
 concept LowStockProduct
+
+# Derived: a product with zero units on hand (see flag_out_of_stock).
+#@ sparnatural
+#@ glossary:
+#@   label "Out-of-stock product"
+#@   definition "A product with no units on hand, which blocks new orders; set by a rule."
 concept OutOfStockProduct
 
 fact mainWarehouse a Warehouse

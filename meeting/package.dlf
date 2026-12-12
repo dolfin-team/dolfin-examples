@@ -2,4 +2,4 @@ package meeting:
   dolfin_version "1"
   version "1.0.0"
   author "Dolfin Examples"
-  description "Standalone meeting/scheduling data model"
+  description "Scheduled meetings with organizers, invitees and RSVPs, and a rule that flags retros missing an agenda"

@@ -4,54 +4,206 @@
 # operations team's timetable package imports it at a pinned version.
 # Every name, code and coordinate is invented.
 
+# The fare zone a stop lies in: Z1 is the city centre, Z3 the outskirts.
+#@ sparnatural
+#@ glossary:
+#@   label "Fare zone"
+#@   definition "One of the three concentric fare zones of the network, from Z1 in the city centre to Z3 on the outskirts."
 concept FareZone:
   one of:
     Z1
     Z2
     Z3
 
+# The kind of vehicle a line runs: tram, bus or bus rapid transit.
+#@ sparnatural
+#@ glossary:
+#@   label "Transport mode"
+#@   definition "The kind of vehicle a line runs: tram, bus or bus rapid transit (BRT)."
 concept Mode:
   one of:
     TRAM
     BUS
     BRT
 
+# A place where trams or buses call to let passengers on and off.
+#@ sparnatural
+#@ glossary:
+#@   label "Stop"
+#@   alt_label "Station"
+#@   definition "A place where trams or buses call to let passengers board and alight, identified by a short stop code."
+#@ form:
+#@   title "Add a stop"
+#@   display name
 concept Stop:
+  # Short unique code of the stop, e.g. GAR.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Stop code"
+  #@ glossary:
+  #@   label "Stop code"
+  #@   definition "The short code that identifies the stop on the network, such as GAR for Gare Centrale."
+  #@ form:
+  #@   label "Stop code"
+  #@   placeholder "GAR"
+  #@   help "Three capital letters, unique on the network."
+  #@   row 1
+  #@   col 1
   has key stop_code: string
+
+  # Name shown to passengers.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Name"
+  #@ glossary:
+  #@   label "Stop name"
+  #@   definition "The name of the stop as shown to passengers on maps and in vehicles."
+  #@ form:
+  #@   label "Name"
+  #@   placeholder "Gare Centrale"
+  #@   row 1
+  #@   col 2
   has name: one string
 
   # WGS 84, in degrees.
+  #@ glossary:
+  #@   label "Latitude"
+  #@   definition "The latitude of the stop in WGS 84 degrees."
+  #@ form:
+  #@   label "Latitude"
+  #@   placeholder "45.7598"
+  #@   help "WGS 84, in decimal degrees, between -90 and 90."
+  #@   group "Location"
+  #@   row 2
+  #@   col 1
   has lat: one float [ >= -90, <= 90 ]
+
+  # Longitude, WGS 84, in degrees.
+  #@ glossary:
+  #@   label "Longitude"
+  #@   definition "The longitude of the stop in WGS 84 degrees."
+  #@ form:
+  #@   label "Longitude"
+  #@   placeholder "4.8261"
+  #@   help "WGS 84, in decimal degrees, between -180 and 180."
+  #@   group "Location"
+  #@   row 2
+  #@   col 2
   has long: one float [ >= -180, <= 180 ]
 
   # Step-free from the street to a low-floor vehicle.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Step-free access"
+  #@ glossary:
+  #@   label "Step-free access"
+  #@   alt_label "Wheelchair accessible"
+  #@   definition "Whether a passenger can go from the street into a low-floor vehicle without any step."
+  #@ form:
+  #@   label "Step-free access"
+  #@   default true
+  #@   group "Location"
+  #@   row 3
+  #@   col 1
   has accessible: one boolean
+
+  # The fare zone the stop lies in.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Fare zone"
+  #@ glossary:
+  #@   label "Fare zone"
+  #@   definition "The fare zone the stop lies in."
+  #@ form:
+  #@   label "Fare zone"
+  #@   widget select
+  #@   group "Location"
+  #@   row 3
+  #@   col 2
   has zone: one FareZone
 
+# A tram or bus route with a fixed series of stops.
+#@ sparnatural
+#@ glossary:
+#@   label "Line"
+#@   alt_label "Route"
+#@   definition "A tram or bus route, identified by its public code, that calls at a fixed series of stops."
 concept Line:
+  # Public code of the line, e.g. T1 or B10.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Line code"
+  #@ glossary:
+  #@   label "Line code"
+  #@   definition "The public code of the line, such as T1 for tram 1 or B10 for bus 10."
   has key code: string
+
+  # Tram, bus or BRT.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Mode"
+  #@ glossary:
+  #@   label "Mode"
+  #@   definition "The kind of vehicle the line runs."
   has mode: one Mode
 
   # The stops in running order, from one terminus to the other. Not filled
   # in the facts: a `list of` value in a fact is emitted as one plain triple
   # per stop, not as an rdf:List, and then fails sh:maxCount 1 (rust/BUGS.md,
   # mountain-ultra A). `serves` lists the stops in running order instead.
+  #@ glossary:
+  #@   label "Stops in order"
+  #@   definition "The stops of the line in running order, from one terminus to the other."
   has stops: list of Stop
+
+  # Route length from terminus to terminus.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Length"
+  #@ glossary:
+  #@   label "Line length"
+  #@   definition "The length of the route from one terminus to the other."
   has length: one length
 
 # The stops a line calls at, without order: what other packages query and
 # check against. Written next to `stops` in every line below.
+#@ sparnatural:
+#@   widget autocomplete
+#@   label "Serves stop"
+#@ glossary:
+#@   label "Serves"
+#@   definition "Links a line to a stop it calls at."
 property serves: Line -> Stop
 
+# The lines that call at a stop: the inverse of `serves`.
+#@ sparnatural:
+#@   widget list
+#@   label "Served by line"
+#@ glossary:
+#@   label "Served by"
+#@   definition "Links a stop to a line that calls at it; the inverse of serves."
 property served_by: Stop -> Line
   inverse of serves
 
 # A walkway between two nearby stops of different lines: both directions.
+#@ sparnatural:
+#@   widget autocomplete
+#@   label "Walkway to"
+#@ glossary:
+#@   label "Connected to"
+#@   alt_label "Walkway"
+#@   definition "Links two nearby stops joined by a walkway; it holds in both directions."
 property connected_to: Stop -> Stop
   symmetric
   sub reachable_from
 
 # On foot through one or more walkways.
+#@ sparnatural:
+#@   widget autocomplete
+#@   label "Reachable on foot from"
+#@ glossary:
+#@   label "Reachable on foot from"
+#@   definition "Links two stops joined by a chain of one or more walkways."
 property reachable_from: Stop -> Stop
   transitive
 

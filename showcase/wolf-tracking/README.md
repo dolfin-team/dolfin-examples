@@ -187,6 +187,10 @@ coordinates as plain numbers inside boxes. Doing it properly would need a real g
 - **Spatial relations**: `geof:sfWithin` and `geof:sfIntersects` in rules and queries, which needs
   a store with a spatial index.
 
+## Annotations
+
+Every concept and field has a `#@ glossary` label and definition, so Pangloss shows them. In eqlat (`#@ sparnatural`) you can start from a wolf, a fix, a zone, a sighting or an inferred class (`NightFix`, `RaidFix`, `AlpageRaider`, `ProblemPack`) and filter by pack, day, zone, HDOP or elevation. Formol gets two `#@ form`s: "Register a collared wolf" and "Record a sighting" for rangers in the field (sighting, position, search box).
+
 ## Commands
 
 From `rust/`:

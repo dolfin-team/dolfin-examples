@@ -3,23 +3,89 @@
 # between variables (rule `in_zone` in tracking.dlf). No polygons: see the
 # README, "Why no GeoSPARQL".
 
+# The kind of a park zone.
+#@ sparnatural
+#@ glossary:
+#@   label "Zone kind"
+#@   definition "The kind of a park zone: a summer sheep pasture (alpage), a core reserve or a village."
 concept ZoneKind:
   one of:
     ALPAGE
     CORE_RESERVE
     VILLAGE
 
+# An area of the park, drawn as a latitude/longitude bounding box.
+#@ sparnatural
+#@ glossary:
+#@   label "Zone"
+#@   alt_label "Area"
+#@   definition "An area of the park (alpage, core reserve or village), drawn as a latitude/longitude bounding box."
 concept Zone:
+  # Short identifier of the zone, e.g. ALP_CABANE.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Code"
+  #@ glossary:
+  #@   label "Zone code"
+  #@   definition "The short identifier of the zone, such as ALP_CABANE."
   has key code: string
+
+  # Name of the zone as it appears on the park map.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Name"
+  #@ glossary:
+  #@   label "Zone name"
   has label: one string
+
+  # Whether the zone is an alpage, a core reserve or a village.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Kind"
+  #@ glossary:
+  #@   label "Zone kind"
   has kind: one ZoneKind
+
+  # Southern edge of the bounding box (degrees).
+  #@ glossary:
+  #@   label "Minimum latitude"
+  #@   definition "The southern edge of the zone's bounding box, in decimal degrees."
   has min_lat: one float [ >= -90, <= 90 ]
+
+  # Northern edge of the bounding box (degrees).
+  #@ glossary:
+  #@   label "Maximum latitude"
+  #@   definition "The northern edge of the zone's bounding box, in decimal degrees."
   has max_lat: one float [ >= -90, <= 90 ]
+
+  # Western edge of the bounding box (degrees).
+  #@ glossary:
+  #@   label "Minimum longitude"
+  #@   definition "The western edge of the zone's bounding box, in decimal degrees."
   has min_lon: one float [ >= -180, <= 180 ]
+
+  # Eastern edge of the bounding box (degrees).
+  #@ glossary:
+  #@   label "Maximum longitude"
+  #@   definition "The eastern edge of the zone's bounding box, in decimal degrees."
   has max_lon: one float [ >= -180, <= 180 ]
 
   # The sheep are up on an alpage from grazing_from to grazing_until.
+  #@ sparnatural:
+  #@   widget date_range
+  #@   label "Grazing from"
+  #@ glossary:
+  #@   label "Grazing season start"
+  #@   definition "The first day the flock grazes on the alpage."
   has grazing_from: optional date
+
+  # Last day of the grazing season on the alpage.
+  #@ sparnatural:
+  #@   widget date_range
+  #@   label "Grazing until"
+  #@ glossary:
+  #@   label "Grazing season end"
+  #@   definition "The last day the flock grazes on the alpage."
   has grazing_until: optional date
 
 fact ALP_CABANE a Zone

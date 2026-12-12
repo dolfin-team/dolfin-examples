@@ -4,11 +4,47 @@
 # spirituality, modern Heathenry and Hellenism). Entries are descriptive and
 # follow the classic written sources named on each Tradition.
 
+# A body of myths shared by one culture, e.g. Greek or Norse.
+#@ sparnatural
+#@ glossary:
+#@   label "Tradition"
+#@   alt_label "Mythology"
+#@   definition "A body of myths shared by one culture, with the region it comes from and the texts that record it."
+#@   scope_note "Several traditions here are living religions; entries describe them, they do not judge them."
 concept Tradition:
+  # The name it is usually known by.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Name"
+  #@ glossary:
+  #@   label "Name"
+  #@   definition "The name of the tradition, figure, realm or artifact."
   has key name: string
+
+  # Where the tradition comes from.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Region"
+  #@ glossary:
+  #@   label "Region"
+  #@   definition "The part of the world the tradition comes from."
   has region: one string
+
+  # Classic written sources, e.g. "Snorri Sturluson, Prose Edda".
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Main source"
+  #@ glossary:
+  #@   label "Main sources"
+  #@   definition "The classic texts the tradition's myths are known from, such as the Theogony or the Popol Vuh."
   has mainSources: some string
 
+# What a figure rules over or stands for.
+#@ sparnatural
+#@ glossary:
+#@   label "Domain"
+#@   alt_label "Sphere of influence"
+#@   definition "An area of nature or human life a figure rules over or stands for, such as the sky, war or death."
 concept Domain:
   one of:
     Sky
@@ -36,34 +72,177 @@ concept Domain:
     Healing
     Hearth
 
+# Anyone who appears in a myth: a god, a hero or a creature.
+#@ sparnatural
+#@ glossary:
+#@   label "Mythological figure"
+#@   alt_label "Figure"
+#@   alt_label "Character"
+#@   definition "Anyone who appears in a myth, whether a deity, a hero or a creature."
 concept Figure:
+  # The name it is usually known by.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Name"
+  #@ glossary:
+  #@   label "Name"
   has key name: string
+
+  # The mythology it belongs to.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Tradition"
+  #@ glossary:
+  #@   label "Tradition"
+  #@   definition "The mythology the figure or realm belongs to."
   has tradition: one Tradition
-  has domain: Domain
-  has alsoKnownAs: string
+
+  # What the figure rules over; a figure can have several domains.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Domain"
+  #@ glossary:
+  #@   label "Domain"
+  #@   definition "What the figure rules over or stands for; a figure can have several."
+  has domain: optional Domain
+
+  # Other names or epithets, e.g. Vishnu's "Narayana".
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Also known as"
+  #@ glossary:
+  #@   label "Also known as"
+  #@   alt_label "Epithet"
+  #@   definition "Another name, title or epithet under which the figure is known."
+  has alsoKnownAs: optional string
+
+  # One-line description of the figure.
+  #@ glossary:
+  #@   label "Summary"
+  #@   definition "A one-line description of who the figure is in the myths."
   has summary: optional string
 
+# A god or goddess.
+#@ sparnatural
+#@ glossary:
+#@   label "Deity"
+#@   alt_label "God"
+#@   alt_label "Goddess"
+#@   definition "A god or goddess: a figure worshipped as divine in its tradition."
 concept Deity:
   sub Figure
 
+# A mortal or demigod famed for great deeds.
+#@ sparnatural
+#@ glossary:
+#@   label "Hero"
+#@   alt_label "Demigod"
+#@   definition "A mortal or demigod famed in the myths for great deeds."
 concept Hero:
   sub Figure
 
+# A monster, giant, spirit or other non-human being that is not a god.
+#@ sparnatural
+#@ glossary:
+#@   label "Creature"
+#@   alt_label "Monster"
+#@   definition "A non-human being of myth that is not worshipped as a god, such as a monster, giant or serpent."
 concept Creature:
   sub Figure
 
+# A place of myth, such as Mount Olympus or Asgard.
+#@ sparnatural
+#@ glossary:
+#@   label "Realm"
+#@   alt_label "World"
+#@   definition "A place of myth where figures dwell, such as Mount Olympus, Asgard or the underworld."
 concept Realm:
+  # The name it is usually known by.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Name"
+  #@ glossary:
+  #@   label "Name"
   has key name: string
+
+  # The mythology it belongs to.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Tradition"
+  #@ glossary:
+  #@   label "Tradition"
   has tradition: one Tradition
 
+# A legendary object, usually a weapon, held by a figure.
+#@ sparnatural
+#@ glossary:
+#@   label "Legendary artifact"
+#@   alt_label "Artifact"
+#@   alt_label "Legendary weapon"
+#@   definition "A legendary object, usually a weapon, held by a figure of myth, such as Thor's hammer Mjölnir."
 concept Artifact:
+  # The name it is usually known by.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Name"
+  #@ glossary:
+  #@   label "Name"
   has key name: string
+
+  # The figure who wields the artifact.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Wielded by"
+  #@ glossary:
+  #@   label "Wielded by"
+  #@   definition "The figure who holds and uses the artifact."
   has wieldedBy: one Figure
 
+# The first figure is a parent of the second.
+#@ sparnatural:
+#@   widget autocomplete
+#@   label "Parent of"
+#@ glossary:
+#@   label "Parent of"
+#@   definition "The first figure is a mother or father of the second."
 property parentOf: Figure -> Figure
+
+# The two figures are married or consorts.
+#@ sparnatural:
+#@   widget autocomplete
+#@   label "Spouse of"
+#@ glossary:
+#@   label "Spouse of"
+#@   alt_label "Consort of"
+#@   definition "The two figures are married or consorts."
 property spouseOf: Figure -> Figure
+
+# The first figure is an incarnation of the second, e.g. Krishna of Vishnu.
+#@ sparnatural:
+#@   widget autocomplete
+#@   label "Avatar of"
+#@ glossary:
+#@   label "Avatar of"
+#@   alt_label "Incarnation of"
+#@   definition "The first figure is an earthly incarnation of the second, as Krishna is of Vishnu."
 property avatarOf: Figure -> Figure
+
+# The realm where the figure lives.
+#@ sparnatural:
+#@   widget autocomplete
+#@   label "Dwells in"
+#@ glossary:
+#@   label "Dwells in"
+#@   definition "The realm where the figure lives."
 property dwellsIn: Figure -> Realm
+
+# Derived by the rules below from parentOf, at any depth.
+#@ sparnatural:
+#@   widget autocomplete
+#@   label "Ancestor of"
+#@ glossary:
+#@   label "Ancestor of"
+#@   definition "The first figure is a parent, grandparent or earlier forebear of the second; derived from parent of."
 property ancestorOf: Figure -> Figure
 
 # Genealogy is transitive: a parent's ancestors are ancestors too.
@@ -79,7 +258,6 @@ rule ancestor_chain:
     ?b ancestorOf ?c
   then:
     ?a ancestorOf ?c
-
 
 # ── Greek ───────────────────────────────────────────────────────
 
@@ -281,7 +459,6 @@ fact trident a Artifact
   name "Trident of Poseidon"
   wieldedBy poseidon
 
-
 # ── Norse ───────────────────────────────────────────────────────
 
 fact norse a Tradition
@@ -448,7 +625,6 @@ fact mjolnir a Artifact
 fact gungnir a Artifact
   name "Gungnir"
   wieldedBy odin
-
 
 # ── Hindu ───────────────────────────────────────────────────────
 
@@ -618,7 +794,6 @@ fact gandiva a Artifact
   name "Gandiva"
   wieldedBy arjuna
 
-
 # ── Japanese (Shinto) ───────────────────────────────────────────
 
 fact shinto a Tradition
@@ -740,7 +915,6 @@ fact kusanagi a Artifact
 fact yata a Artifact
   name "Yata no Kagami"
   wieldedBy amaterasu
-
 
 # ── Maya ────────────────────────────────────────────────────────
 

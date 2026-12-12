@@ -5,10 +5,22 @@
 #
 # Facts are dated against now = 2026-06-15T12:00:00Z (validate/now); ages hold until 2030.
 
+# A hospital ward the pharmacy delivers to.
+#@ sparnatural
+#@ glossary:
+#@   label "Ward"
+#@   alt_label "Department"
+#@   definition "A hospital unit where patients are cared for and to which the pharmacy dispenses drugs."
 concept Ward:
+  # Short ward code, e.g. PED.
+  #@ glossary:
+  #@   label "Ward code"
   has key code: string
 
   # Age from which a patient of this ward is dosed as an adult.
+  #@ glossary:
+  #@   label "Adult age"
+  #@   definition "The age from which a patient of this ward is dosed as an adult."
   has adult_age: one duration
 
   one of:
@@ -17,12 +29,24 @@ concept Ward:
     ONCOLOGY [code "ONCO", adult_age duration(18y)]
     ER [code "ER", adult_age duration(18y)]
 
+# The physical form a drug is supplied in.
+#@ sparnatural
+#@ glossary:
+#@   label "Dosage form"
+#@   alt_label "Galenic form"
+#@   definition "The physical form in which a drug is supplied: tablet, capsule or injection."
 concept DosageForm:
   one of:
     Tablet
     Capsule
     Injection
 
+# How a drug enters the body.
+#@ sparnatural
+#@ glossary:
+#@   label "Route of administration"
+#@   alt_label "Route"
+#@   definition "The way a drug is given: by mouth (oral), intravenous, intramuscular or subcutaneous."
 concept Route:
   one of:
     ORAL
@@ -30,92 +54,579 @@ concept Route:
     IM
     SC
 
+# A doctor allowed to write prescriptions.
+#@ sparnatural
+#@ glossary:
+#@   label "Physician"
+#@   alt_label "Prescriber"
+#@   alt_label "Doctor"
+#@   definition "A doctor of the hospital who writes prescriptions, identified by their RPPS number."
+#@ form:
+#@   title "Register a physician"
+#@   display firstName
 concept Physician:
+  # French national health-professional identifier (11 digits).
+  #@ sparnatural:
+  #@   widget text
+  #@   label "RPPS number"
+  #@ glossary:
+  #@   label "RPPS number"
+  #@   definition "The physician's 11-digit identifier in the French national register of health professionals."
+  #@ form:
+  #@   label "RPPS number"
+  #@   placeholder "10000000001"
+  #@   help "The 11-digit identifier from the national register of health professionals."
+  #@   row 1
+  #@   col 1
   has key rpps: string
+
+  # The person's first name.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "First name"
+  #@ glossary:
+  #@   label "First name"
+  #@ form:
+  #@   placeholder "Claire"
+  #@   row 1
+  #@   col 2
   has firstName: one string
 
+# A person admitted to the hospital and treated in one of its wards.
+#@ sparnatural
+#@ glossary:
+#@   label "Patient"
+#@   definition "A person admitted to the hospital, identified by their medical record number and cared for in one ward."
+#@ form:
+#@   title "Admit a patient"
+#@   display firstName
 concept Patient:
+  # Medical record number, unique within the hospital.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Medical record number"
+  #@ glossary:
+  #@   label "Medical record number"
+  #@   alt_label "MRN"
+  #@   definition "The identifier of the patient's record in the hospital."
+  #@ form:
+  #@   label "Medical record number"
+  #@   placeholder "SR-0009"
+  #@   row 1
+  #@   col 1
   has key mrn: string
+
+  # The person's first name.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "First name"
+  #@ glossary:
+  #@   label "First name"
+  #@ form:
+  #@   placeholder "Léa"
+  #@   row 1
+  #@   col 2
   has firstName: one string
+
+  # Date of birth; the age is computed from it.
+  #@ sparnatural:
+  #@   widget date_range
+  #@   label "Birth date"
+  #@ glossary:
+  #@   label "Birth date"
+  #@   alt_label "Date of birth"
+  #@ form:
+  #@   label "Date of birth"
+  #@   group "Clinical data"
+  #@   row 2
+  #@   col 1
+  #@   see viewer
+  #@   edit editor
   has birthdate: one date
+
+  # Age today, computed from the birth date (never entered).
+  #@ glossary:
+  #@   label "Age"
+  #@   definition "The patient's age today, computed from the birth date."
   has age: duration [ = now() - $birthdate ]
+
+  # Body weight, used for weight-based pediatric dosing.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Weight"
+  #@ glossary:
+  #@   label "Body weight"
+  #@   definition "The patient's body weight, used to check weight-based pediatric doses."
+  #@ form:
+  #@   label "Body weight"
+  #@   placeholder "24 kg"
+  #@   help "A mass with its unit, e.g. 24 kg or 66000 g."
+  #@   group "Clinical data"
+  #@   row 2
+  #@   col 2
+  #@   see viewer
+  #@   edit editor
   has weight: one mass
+
+  # The ward the patient is cared for in.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Ward"
+  #@ glossary:
+  #@   label "Ward"
+  #@   definition "The ward the patient is cared for in."
+  #@ form:
+  #@   widget select
+  #@   group "Clinical data"
+  #@   row 3
   has ward: one Ward
 
 # A child: inferred from the derived age, never asserted. Written as
 # `[ some age [ < duration(18y) ] ]` it never matches (rust/BUGS.md): a
 # derived field is only computed as `$age`, so the bound sits on the ward.
+#@ sparnatural
+#@ glossary:
+#@   label "Pediatric patient"
+#@   alt_label "Child"
+#@   definition "A patient younger than their ward's adult age; inferred, never entered."
 concept PediatricPatient:
   equivalent to Patient
     [ ward [ adult_age [ > $age ] ] ]
 
+# A medicine in the hospital formulary.
+#@ sparnatural
+#@ glossary:
+#@   label "Drug"
+#@   alt_label "Medicine"
+#@   alt_label "Medication"
+#@   definition "A medicine in the hospital formulary, identified by its ATC code, with its maximum single dose."
+#@ form:
+#@   title "Add a drug to the formulary"
+#@   display name
 concept Drug:
+  # WHO Anatomical Therapeutic Chemical code, e.g. N02BE01.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "ATC code"
+  #@ glossary:
+  #@   label "ATC code"
+  #@   definition "The drug's code in the WHO Anatomical Therapeutic Chemical classification."
+  #@ form:
+  #@   label "ATC code"
+  #@   placeholder "N02BE01"
+  #@   help "The WHO Anatomical Therapeutic Chemical code."
+  #@   row 1
+  #@   col 1
   has key atc: string
+
+  # International non-proprietary name of the drug.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Drug name"
+  #@ glossary:
+  #@   label "Drug name"
+  #@   alt_label "INN"
+  #@   definition "The international non-proprietary name of the active substance."
+  #@ form:
+  #@   placeholder "paracetamol"
+  #@   row 1
+  #@   col 2
   has name: one string
+
+  # Largest dose allowed in one administration, as a mass.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Maximum single dose"
+  #@ glossary:
+  #@   label "Maximum single dose"
+  #@   definition "The largest mass of the drug that may be given in one administration to an adult."
+  #@ form:
+  #@   placeholder "1 g"
+  #@   help "A mass with its unit, e.g. 1 g or 400 mg."
+  #@   group "Dosing"
+  #@   row 2
+  #@   col 1
   has max_single_dose: one mass
 
   # In mg per kg of body weight. dolfin-units has no mass-per-mass dimension
   # (it would be dimensionless), so this is a plain number.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Pediatric max (mg/kg)"
+  #@ glossary:
+  #@   label "Pediatric maximum per kg"
+  #@   definition "The largest single dose for a child, in mg per kg of body weight; absent when the drug has no pediatric dosing."
+  #@ form:
+  #@   label "Pediatric max (mg/kg)"
+  #@   placeholder "15.0"
+  #@   help "Leave empty when the drug has no pediatric dosing: child prescriptions are then sent for review."
+  #@   group "Dosing"
+  #@   row 2
+  #@   col 2
   has pediatric_max_per_kg: optional float
+
+  # The form the drug is supplied in.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Dosage form"
+  #@ glossary:
+  #@   label "Dosage form"
+  #@ form:
+  #@   widget radio
+  #@   default Tablet
+  #@   group "Presentation"
+  #@   row 3
+  #@   col 1
   has form: one DosageForm
 
   # Of the ready-to-use solution, for injectables.
+  #@ glossary:
+  #@   label "Concentration"
+  #@   definition "Mass of drug per volume of the ready-to-use solution, for injectables."
+  #@ form:
+  #@   placeholder "5 mg/mL"
+  #@   help "For injectables only: mass per volume, e.g. 5 mg/mL."
+  #@   group "Presentation"
+  #@   row 3
+  #@   col 2
   has concentration: optional density
 
+# One lot of a drug held in the pharmacy stock.
+#@ sparnatural
+#@ glossary:
+#@   label "Batch"
+#@   alt_label "Lot"
+#@   definition "One manufacturing lot of a drug held in the pharmacy, with its expiry date and stock on hand."
+#@ form:
+#@   title "Receive a batch"
+#@   display lot
 concept Batch:
+  # Manufacturer's lot number.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Lot number"
+  #@ glossary:
+  #@   label "Lot number"
+  #@ form:
+  #@   label "Lot number"
+  #@   placeholder "P-2401"
+  #@   row 1
+  #@   col 1
   has key lot: string
+
+  # The drug concerned: held in a batch or prescribed.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Drug"
+  #@ glossary:
+  #@   label "Drug"
+  #@   definition "The drug concerned: the one held in a batch, or the one prescribed."
+  #@ form:
+  #@   row 1
+  #@   col 2
   has drug: one Drug
+
+  # Last day the batch may be dispensed.
+  #@ sparnatural:
+  #@   widget date_range
+  #@   label "Expiry date"
+  #@ glossary:
+  #@   label "Expiry date"
+  #@   definition "The last day the batch may be dispensed."
+  #@ form:
+  #@   label "Expiry date"
+  #@   row 2
   has expiry: one date
 
   # Active substance on hand. No `[ >= 0 ]` here: a bound on a quantity
   # field rejects every value (rust/BUGS.md); the pack count carries it.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Quantity on hand"
+  #@ glossary:
+  #@   label "Quantity on hand"
+  #@   definition "The mass of active substance left in stock for this batch."
+  #@ form:
+  #@   placeholder "250 g"
+  #@   help "Mass of active substance, e.g. 250 g or 0.6 kg."
+  #@   group "Stock"
+  #@   row 3
+  #@   col 1
   has quantity_on_hand: one mass
+
+  # Number of packs left in stock.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Packs on hand"
+  #@ glossary:
+  #@   label "Packs on hand"
+  #@   definition "The number of packs of this batch left in stock."
+  #@ form:
+  #@   default 0
+  #@   group "Stock"
+  #@   row 3
+  #@   col 2
   has packs_on_hand: one int [ >= 0 ]
 
+# A physician's order to give a patient a drug.
+#@ sparnatural
+#@ glossary:
+#@   label "Prescription"
+#@   alt_label "Medication order"
+#@   definition "A physician's order to give a patient a drug at a given dose, frequency and route, from a start date for a duration."
+#@ form:
+#@   title "Write a prescription"
+#@   display rxId
 concept Prescription:
+  # Prescription number, e.g. RX-01.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Prescription number"
+  #@ glossary:
+  #@   label "Prescription number"
+  #@ form:
+  #@   label "Prescription number"
+  #@   placeholder "RX-21"
+  #@   row 1
   has key rxId: string
+
+  # The patient the drug is for.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Patient"
+  #@ glossary:
+  #@   label "Patient"
+  #@   definition "The patient the drug is prescribed for."
+  #@ form:
+  #@   group "Who"
+  #@   row 2
+  #@   col 1
+  #@   see viewer
   has patient: one Patient
+
+  # The physician who wrote the prescription.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Prescriber"
+  #@ glossary:
+  #@   label "Prescriber"
+  #@   definition "The physician who wrote and signs the prescription."
+  #@ form:
+  #@   label "Prescriber"
+  #@   group "Who"
+  #@   row 2
+  #@   col 2
   has prescriber: one Physician
+
+  # The drug concerned: held in a batch or prescribed.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Drug"
+  #@ glossary:
+  #@   label "Drug"
+  #@ form:
+  #@   group "What"
+  #@   row 3
   has drug: one Drug
+
+  # Mass of drug given per administration.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Dose"
+  #@ glossary:
+  #@   label "Dose"
+  #@   definition "The mass of drug given in one administration."
+  #@ form:
+  #@   placeholder "500 mg"
+  #@   help "A mass with its unit, e.g. 500 mg or 1 g. Must not exceed the drug's maximum single dose."
+  #@   group "What"
+  #@   row 4
+  #@   col 1
   has dose: one mass
+
+  # Number of administrations per day, from 1 to 24.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Times per day"
+  #@ glossary:
+  #@   label "Frequency per day"
+  #@   definition "How many times a day the dose is given, from 1 to 24."
+  #@ form:
+  #@   label "Times per day"
+  #@   default 1
+  #@   group "What"
+  #@   row 4
+  #@   col 2
   has frequency_per_day: one int [ >= 1, <= 24 ]
+
+  # First day of treatment.
+  #@ sparnatural:
+  #@   widget date_range
+  #@   label "Start date"
+  #@ glossary:
+  #@   label "Start date"
+  #@ form:
+  #@   label "Start date"
+  #@   group "When"
+  #@   row 5
+  #@   col 1
   has start: one date
+
+  # How long the treatment lasts, e.g. 5 days.
+  #@ glossary:
+  #@   label "Length of treatment"
+  #@   definition "How long the treatment lasts from the start date."
+  #@ form:
+  #@   label "Length of treatment"
+  #@   placeholder "5d"
+  #@   group "When"
+  #@   row 5
+  #@   col 2
   has length: one duration
+
+  # How the drug is given.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Route"
+  #@ glossary:
+  #@   label "Route"
+  #@ form:
+  #@   widget select
+  #@   default ORAL
+  #@   group "How"
+  #@   row 6
+  #@   col 1
   has route: one Route
 
   # Volume to infuse, for IV prescriptions.
+  #@ glossary:
+  #@   label "Volume"
+  #@   definition "The volume of solution to infuse, for intravenous prescriptions."
+  #@ form:
+  #@   label "Volume to infuse"
+  #@   placeholder "250 mL"
+  #@   help "Intravenous prescriptions only."
+  #@   group "How"
+  #@   row 6
+  #@   col 2
   has volume: optional volume
 
 # A prescription sent to the pharmacy for dispensing: the dose may not exceed
 # the drug's maximum single dose. The facts below are the ward's record,
 # mistakes included (the rules flag them); new data asserts this concept.
+#@ glossary:
+#@   label "Safe prescription"
+#@   definition "A prescription submitted for dispensing, checked so that its dose does not exceed the drug's maximum single dose."
 concept SafePrescription:
   sub Prescription
 
   check
     [ $ dose ?d, drug [ max_single_dose [ >= ?d ] ] ]
 
+# The pharmacy handing out a prescribed drug from a batch.
+#@ sparnatural
+#@ glossary:
+#@   label "Dispensing"
+#@   alt_label "Delivery"
+#@   definition "The pharmacy handing out the drug of a prescription, taken from one batch, at a given time."
+#@ form:
+#@   title "Record a dispensing"
+#@   display dispensingId
 concept Dispensing:
+  # Dispensing number, e.g. D-01.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Dispensing number"
+  #@ glossary:
+  #@   label "Dispensing number"
+  #@ form:
+  #@   label "Dispensing number"
+  #@   placeholder "D-26"
+  #@   row 1
   has key dispensingId: string
+
+  # The prescription being filled.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Prescription"
+  #@ glossary:
+  #@   label "Prescription"
+  #@   definition "The prescription this dispensing fills."
+  #@ form:
+  #@   row 2
+  #@   col 1
   has prescription: one Prescription
+
+  # The batch the drug was taken from.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Batch"
+  #@ glossary:
+  #@   label "Batch"
+  #@   definition "The batch the dispensed drug was taken from."
+  #@ form:
+  #@   help "Must not be expired on the day of dispensing."
+  #@   row 2
+  #@   col 2
   has batch: one Batch
+
+  # When the drug was handed out.
+  #@ sparnatural:
+  #@   widget date_range
+  #@   label "Dispensed at"
+  #@ glossary:
+  #@   label "Dispensed at"
+  #@   definition "The date and time the drug was handed out."
+  #@ form:
+  #@   label "Dispensed at"
+  #@   row 3
+  #@   col 1
   has at: one date_time
 
   # The day of `at`: a date never compares with a date_time (rust/BUGS.md).
+  #@ sparnatural:
+  #@   widget date_range
+  #@   label "Day"
+  #@ glossary:
+  #@   label "Dispensing day"
+  #@   definition "The calendar day of the dispensing, compared with the batch expiry date."
+  #@ form:
+  #@   label "Day"
+  #@   help "The same day as the dispensing time."
+  #@   row 3
+  #@   col 2
   has day: one date
 
 # A dispensing about to be done: the batch must not be expired on that day.
+#@ glossary:
+#@   label "Safe dispensing"
+#@   definition "A dispensing submitted for checking, so that its batch is not expired on the day of dispensing."
 concept SafeDispensing:
   sub Dispensing
 
   check
     [ $ day ?d, batch [ expiry [ >= ?d ] ] ]
 
+# A prescription whose dose exceeds the drug's maximum single dose.
 # Inferred by the rules below.
+#@ sparnatural
+#@ glossary:
+#@   label "Overdose alert"
+#@   definition "A prescription whose dose exceeds the drug's maximum single dose; inferred by a rule."
 concept OverdoseAlert
 
+# A dispensing made from a batch that had already expired.
+#@ sparnatural
+#@ glossary:
+#@   label "Expired dispensing"
+#@   definition "A dispensing made from a batch whose expiry date had passed; inferred by a rule."
 concept ExpiredDispensing
 
+# A child's prescription for a drug with no pediatric dosing on file.
+#@ sparnatural
+#@ glossary:
+#@   label "Needs pharmacist review"
+#@   definition "A prescription for a child of a drug with no pediatric (mg/kg) dosing on file; inferred by a rule."
 concept NeedsPharmacistReview
 
 # A dose above the drug's maximum single dose. Unit-aware: 1500 mg > 1 g.

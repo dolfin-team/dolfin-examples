@@ -17,6 +17,12 @@ A small university data model: students, instructors, courses and enrollments. T
 - Read `flag_advanced_course`. Any course with a prerequisite becomes an `AdvancedCourse`, so `algorithms` (CS301) qualifies and `intro_cs` does not.
 - Read `flag_honors_student`. An enrollment with grade `A` makes its student an `HonorsStudent`, so `ada` qualifies.
 
+## Annotations
+
+- **Glossary** (Pangloss): every concept and its main properties have a label and a one-sentence definition.
+- **Query builder** (eqlat): start a query from Student, Instructor, Course and Enrollment, or from a derived tag, and filter on their annotated properties.
+- **Forms** (Formol): data-entry forms for registering students, adding courses and enrolling a student in a course.
+
 ## Learn more
 
 - `one of:` enumerations for `Grade` and `Department`.

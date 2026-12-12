@@ -74,6 +74,10 @@ trailing digits are f64 rounding, and they are kept in the lexical form. The uni
 (`dq:coefficient`, `dq:dimension "L1.T-1"`) are emitted at the end of the file, so rule comparisons
 between units stay unit-aware.
 
+## Annotations
+
+Every concept and the main fields have `#@ glossary` labels and definitions (with synonyms such as "Aid station", "D+", "Dossard"), so Pangloss shows them. In eqlat (`#@ sparnatural`) you can start from a runner, a passage, a checkpoint or an inferred class (`Finisher`, `DNFCutoff`, `GearPenalty`) and filter by bib, category, cutoff, altitude or speed. Formol gets two `#@ form`s: "Register a runner" (registration, gear check, results) and "Record a passage" for aid-station volunteers.
+
 ## Commands
 
 From `rust/`:

@@ -22,6 +22,10 @@ All in `battery.dlf`.
   - which models meet the 2031 recycled-content targets;
   - batteries per country of manufacture.
 
+## Annotations
+
+Every concept and field has a description and a `#@ glossary` label and definition, so Pangloss shows a readable glossary of passport terms. In eqlat, `#@ sparnatural` lets you start a query from any concept, such as `Battery` or `BatteryModel`. `Battery` also has a `#@ form`. In Formol it becomes a "Register a battery" form with Production and Condition sections.
+
 ## Learn more
 
 - `one of:` enumerations, such as `BatteryStatus` and `FootprintClass`.

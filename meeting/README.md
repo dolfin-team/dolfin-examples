@@ -17,6 +17,12 @@ A small data model for scheduled meetings, their organizers and invitees. It als
 - Read the rule `flag_missing_agenda`. It finds every `RETRO` meeting with no `agenda` and marks it `NeedsFollowUp`.
 - Look at the facts `standup` and `retro`. Only `retro` has an agenda, so the rule does not flag it. Delete its `agenda` line to see it flagged.
 
+## Annotations
+
+- **Glossary** (Pangloss): every concept and its main properties have a label and a one-sentence definition.
+- **Query builder** (eqlat): start a query from Meeting, Person and Invitation, or from a derived tag, and filter on their annotated properties.
+- **Forms** (Formol): data-entry forms for scheduling a meeting and inviting people.
+
 ## Learn more
 
 - `one of:` enumerations (`MeetingType`, `RSVPStatus`)

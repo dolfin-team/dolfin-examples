@@ -80,3 +80,7 @@ cargo run -p radeau -- check examples/showcase/university
 cargo run -p radeau -- export examples/showcase/university --out /tmp/univ-out --now 2026-06-15T12:00:00Z
 cargo test -p radeau --test university_export
 ```
+
+## Annotations
+
+The concepts carry French descriptions and `#@ glossary` labels (with English `label@en`) and definitions, shown in Pangloss. `#@ sparnatural` exposes students, teachers, UEs, marks, enrolments, sessions, absences and the inferred flags in the eqlat query builder; the technical `Ponderation` and `Decision` tables are left out. `#@ form` gives Formol four entry forms: "Inscrire un étudiant", "Saisir une note", "Déclarer une séance" and "Signaler une absence".

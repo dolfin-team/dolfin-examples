@@ -1,29 +1,96 @@
 # Loans between friends: who lent how much to whom.
 
+# A friend who lends, borrows or vouches.
+#@ sparnatural
+#@ glossary:
+#@   label "Person"
+#@   alt_label "Friend"
+#@   definition "A friend who can lend money to, borrow from, or vouch for another friend."
+#@ form:
+#@   title "Add a friend"
+#@   display name
 concept Person:
+  # The person's first name or nickname.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Name"
+  #@ glossary:
+  #@   label "Name"
+  #@ form:
+  #@   label "Name"
+  #@   placeholder "Alice"
   has name: one string
 
 # The link concept of `lends`: each bracket on a `lends` edge is one Loan.
+#@ sparnatural
+#@ glossary:
+#@   label "Loan"
+#@   definition "One sum of money lent by one person to another, with its amount and an optional note."
 concept Loan
 
 # Reified, named link (`via Loan`): one required and one optional annotation.
+#@ sparnatural:
+#@   widget autocomplete
+#@   label "Lends to"
+#@ glossary:
+#@   label "Lends to"
+#@   definition "Links a lender to a borrower; each link is one loan with its own amount."
 property lends: any Person -> any Person via Loan
+  # Sum lent, in the friends' common currency.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Amount"
+  #@ glossary:
+  #@   label "Amount"
+  #@   definition "The sum of money lent in this loan."
   has amount: one float
+  # What the money was for, e.g. "rent".
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Note"
+  #@ glossary:
+  #@   label "Note"
+  #@   definition "A free-text reminder of what the loan was for."
   has note: optional string
   inverse of borrowsFrom
 
 # Inverse partner: same domain and range, swapped (both Person here). It shares
 # the link of `lends` and declares no `has` (S033). Facts are written on `lends`.
+#@ sparnatural:
+#@   widget autocomplete
+#@   label "Borrows from"
+#@ glossary:
+#@   label "Borrows from"
+#@   definition "Links a borrower to the person who lent them money; the inverse of lends to."
 property borrowsFrom: any Person -> any Person
   inverse of lends
 
 # Reified, anonymous link (no `via`), keyed roles: at most one link per pair.
+#@ sparnatural:
+#@   widget autocomplete
+#@   label "Vouches for"
+#@ glossary:
+#@   label "Vouches for"
+#@   definition "Links a person to a friend they trust and will stand guarantor for."
 property vouchesFor: any Person -> any Person
+  # Date the person started vouching.
+  #@ sparnatural:
+  #@   widget date_range
+  #@   label "Since"
+  #@ glossary:
+  #@   label "Since"
+  #@   definition "The date from which the person has vouched for their friend."
   has since: optional date
   has key vouchesFor_source: Person
   has key vouchesFor_target: Person
 
 # Derived by the rule below: a plain property.
+#@ sparnatural:
+#@   widget autocomplete
+#@   label "Owes"
+#@ glossary:
+#@   label "Owes"
+#@   definition "Links a borrower to a person they owe money to (derived from lends to)."
 property owes: Person -> Person
 
 rule owes_lender:
@@ -33,6 +100,12 @@ rule owes_lender:
     ?borrower owes ?lender
 
 # Derived from the link: the bracket reads the `amount` of each loan.
+#@ sparnatural:
+#@   widget autocomplete
+#@   label "Generous to"
+#@ glossary:
+#@   label "Generous to"
+#@   definition "Links a lender to a borrower they once lent more than 50 to in a single loan (derived)."
 property generousTo: Person -> Person
 
 rule generous_lender:

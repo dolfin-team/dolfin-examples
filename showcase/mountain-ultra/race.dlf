@@ -8,31 +8,130 @@
 #
 # Facts are dated against now = 2026-07-12T12:00:00Z (validate/now).
 
+# A timing point on the course: an aid station or a col, with its distance
+# from the start, altitude, cumulative climb and cutoff time.
+#@ sparnatural
+#@ glossary:
+#@   label "Checkpoint"
+#@   alt_label "Aid station"
+#@   alt_label "Timing point"
+#@   definition "A timed point on the race course, with its distance from the start, altitude, cumulative positive gain and cutoff time."
 concept Checkpoint:
+  # Short code shown on the bib card, e.g. CP4 or FINISH.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Code"
+  #@ glossary:
+  #@   label "Checkpoint code"
+  #@   definition "The short code of the checkpoint, such as CP4 or FINISH."
   has key code: string
+
+  # Place name of the checkpoint.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Name"
+  #@ glossary:
+  #@   label "Name"
   has name: one string
+
+  # Distance along the course from the start line.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Distance from start"
+  #@ glossary:
+  #@   label "Distance from start"
+  #@   definition "The distance along the course from the start line to the checkpoint."
   has distance_from_start: one length
 
+  # Altitude of the checkpoint above sea level.
   # No `[ >= 0 ]`: a bound on a quantity field rejects every value
   # (rust/BUGS.md, hospital-pharmacy A); see validate/known-bug/.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Altitude"
+  #@ glossary:
+  #@   label "Altitude"
+  #@   definition "The height of the checkpoint above sea level."
   has altitude: one length
+
+  # Total positive elevation gain (D+) from the start to the checkpoint.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Cumulative gain (D+)"
+  #@ glossary:
+  #@   label "Cumulative gain"
+  #@   alt_label "D+"
+  #@   definition "The total positive elevation gain climbed from the start to the checkpoint."
   has cumulative_gain: one length
+
+  # Latest time a runner may pass, inclusive.
+  #@ sparnatural:
+  #@   widget date_range
+  #@   label "Cutoff"
+  #@ glossary:
+  #@   label "Cutoff"
+  #@   alt_label "Time barrier"
+  #@   definition "The latest instant at which a runner may pass the checkpoint and stay in the race; a passage exactly at the cutoff is allowed."
   has cutoff: one date_time
 
+  # The checkpoint that comes immediately after this one on the course.
   # The course order. `previous` is the inverse, `after` the transitive
   # "comes later on the course" (filled by the rules below).
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Next checkpoint"
+  #@ glossary:
+  #@   label "Next checkpoint"
+  #@   definition "The checkpoint that immediately follows this one on the course."
   has next: optional Checkpoint
     inverse of previous
+
+  # Every checkpoint this one comes later than on the course.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Comes after"
+  #@ glossary:
+  #@   label "Comes after"
+  #@   definition "A checkpoint that lies earlier on the course than this one."
   has after: Checkpoint
     transitive
 
+# The race course as a whole: its name, its ordered checkpoints and its length.
+#@ sparnatural
+#@ glossary:
+#@   label "Course"
+#@   alt_label "Route"
+#@   definition "The route of a race: an ordered list of checkpoints and a total distance."
 concept Course:
+  # Name of the race the course belongs to.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Name"
+  #@ glossary:
+  #@   label "Name"
   has name: one string
 
+  # The checkpoints of the course, in race order.
   # Emitted as rdfs:range rdf:List: one list node, the checkpoints in order.
+  #@ glossary:
+  #@   label "Checkpoints"
+  #@   definition "The checkpoints of the course, in race order."
   has checkpoints: list of Checkpoint
+
+  # Total length of the course.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Total distance"
+  #@ glossary:
+  #@   label "Total distance"
   has total_distance: one length
 
+# An item of mandatory or optional equipment a runner carries.
+#@ sparnatural
+#@ glossary:
+#@   label "Gear item"
+#@   alt_label "Equipment"
+#@   definition "A piece of equipment a runner carries; the headlamp, survival blanket and one litre of water are mandatory."
 concept GearItem:
   one of:
     HEADLAMP
@@ -42,8 +141,21 @@ concept GearItem:
     POLES
 
 # Age groups on race day: senior 20-39, master 1 40-49, master 2 50-59.
+#@ sparnatural
+#@ glossary:
+#@   label "Category"
+#@   alt_label "Age group"
+#@   definition "A race age group, by sex, with a minimum (inclusive) and maximum (exclusive) age on race day."
+#@   scope_note "SEN = senior 20-39, M1 = master 1 40-49, M2 = master 2 50-59; H = men, F = women."
 concept Category:
+  # Youngest age admitted in the category (inclusive).
+  #@ glossary:
+  #@   label "Minimum age"
   has min_age: one duration
+
+  # Age at which a runner leaves the category (exclusive).
+  #@ glossary:
+  #@   label "Maximum age"
   has max_age: one duration
 
   one of:
@@ -54,21 +166,130 @@ concept Category:
     M2_H [min_age duration(50y), max_age duration(60y)]
     M2_F [min_age duration(50y), max_age duration(60y)]
 
+# A registered participant, identified by bib number.
+#@ sparnatural
+#@ glossary:
+#@   label "Runner"
+#@   alt_label "Participant"
+#@   alt_label "Competitor"
+#@   definition "A person registered for the race, identified by their bib number."
+#@ form:
+#@   title "Register a runner"
+#@   display first_name
 concept Runner:
+  # Bib number worn on race day.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Bib"
+  #@ glossary:
+  #@   label "Bib number"
+  #@   alt_label "Dossard"
+  #@   definition "The number the runner wears on race day; it identifies them."
+  #@ form:
+  #@   label "Bib number"
+  #@   placeholder "131"
+  #@   group "Registration"
+  #@   row 1
+  #@   col 1
   has key bib: int
+
+  # Runner's first name.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "First name"
+  #@ glossary:
+  #@   label "First name"
+  #@ form:
+  #@   placeholder "Kilian"
+  #@   group "Registration"
+  #@   row 1
+  #@   col 2
   has first_name: one string
+
+  # Age group the runner races in.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Category"
+  #@ glossary:
+  #@   label "Category"
+  #@   definition "The age group the runner races in; it must match their age on race day."
+  #@ form:
+  #@   widget select
+  #@   help "Must match the runner's age on race day: senior 20-39, master 1 40-49, master 2 50-59."
+  #@   group "Registration"
+  #@   row 2
+  #@   col 2
   has category: one Category
+
+  # Equipment the runner showed at the gear check.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Gear"
+  #@ glossary:
+  #@   label "Gear"
+  #@   definition "The equipment the runner showed at the gear check."
+  #@ form:
+  #@   label "Gear carried"
+  #@   help "Headlamp, survival blanket and 1 L of water are mandatory."
+  #@   group "Gear check"
+  #@   row 3
   has gear: set of GearItem
+
+  # Runner's date of birth.
+  #@ sparnatural:
+  #@   widget date_range
+  #@   label "Birthdate"
+  #@ glossary:
+  #@   label "Birthdate"
+  #@ form:
+  #@   label "Date of birth"
+  #@   group "Registration"
+  #@   row 2
+  #@   col 1
+  #@   see editor
   has birthdate: one date
+
+  # Age today, computed from the birthdate.
+  #@ glossary:
+  #@   label "Age"
+  #@   definition "The runner's current age, computed from their birthdate."
   has age: duration [ = now() - $birthdate ]
 
+  # Elapsed time from the start to the finish line.
   # Results, precomputed: rules have no arithmetic or aggregates, so the
   # finish time and the speed are facts (the speed by quantity arithmetic).
+  #@ glossary:
+  #@   label "Finish time"
+  #@   definition "The time the runner took from the start to the finish line."
+  #@ form:
+  #@   help "Elapsed time from start to finish, filled in after the race."
+  #@   group "Results"
+  #@   row 4
+  #@   col 1
   has finish_time: optional duration
+
+  # Average speed over the whole course.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Average speed"
+  #@ glossary:
+  #@   label "Average speed"
+  #@   definition "The course distance divided by the finish time."
+  #@ form:
+  #@   group "Results"
+  #@   row 4
+  #@   col 2
   has avg_speed: optional speed
 
+  # Average speed as a plain number of kilometres per hour.
   # The same speed as a plain number of km/h: `average` over a quantity
   # field is unbound (rust/BUGS.md, mountain-ultra B).
+  #@ glossary:
+  #@   label "Average speed (km/h)"
+  #@ form:
+  #@   label "Average speed (km/h)"
+  #@   group "Results"
+  #@   row 5
   has avg_speed_kmh: optional float
 
   # The category must match the age (written with `$age`: a derived field in
@@ -76,7 +297,12 @@ concept Runner:
   check
     [ category [ min_age [ <= $age ], max_age [ > $age ] ] ]
 
+# A runner carrying the headlamp, the survival blanket and 1 L of water.
 # The three mandatory items, each one an owl:hasValue restriction.
+#@ sparnatural
+#@ glossary:
+#@   label "Fully equipped runner"
+#@   definition "A runner carrying all three mandatory items: headlamp, survival blanket and one litre of water."
 concept FullyEquipped:
   equivalent to Runner
     with gear: = HEADLAMP
@@ -85,15 +311,61 @@ concept FullyEquipped:
 
 # A timing-mat record. Two records for the same runner at the same
 # checkpoint are the same passage (owl:hasKey, owl:sameAs).
+#@ sparnatural
+#@ glossary:
+#@   label "Passage"
+#@   alt_label "Split"
+#@   alt_label "Timing record"
+#@   definition "The record of one runner passing one checkpoint at a given instant."
+#@ form:
+#@   title "Record a passage"
+#@   display at
 concept Passage:
   key:
+    # The runner who passed.
+    #@ sparnatural:
+    #@   widget autocomplete
+    #@   label "Runner"
+    #@ glossary:
+    #@   label "Runner"
+    #@ form:
+    #@   help "Search by bib number."
+    #@   row 1
+    #@   col 1
     has runner: Runner
+
+    # The checkpoint where the runner was timed.
+    #@ sparnatural:
+    #@   widget list
+    #@   label "Checkpoint"
+    #@ glossary:
+    #@   label "Checkpoint"
+    #@ form:
+    #@   row 1
+    #@   col 2
     has checkpoint: Checkpoint
+
+  # Instant of the passage, with its offset (chips record UTC, volunteers local time).
+  #@ sparnatural:
+  #@   widget date_range
+  #@   label "Time"
+  #@ glossary:
+  #@   label "Passage time"
+  #@   definition "The instant the runner crossed the timing mat at the checkpoint."
+  #@ form:
+  #@   label "Time of passage"
+  #@   placeholder "2026-07-11T08:50:00+02:00"
+  #@   help "Include the offset: chips record UTC, aid-station volunteers local time (+02:00 in July)."
+  #@   row 2
   has at: one date_time
 
 # A passage submitted for the official ranking: not after the cutoff (the
 # cutoff is inclusive). The facts are the raw timing log, late passages
 # included (the rules flag them); new data asserts this concept.
+#@ sparnatural
+#@ glossary:
+#@   label "Ranked passage"
+#@   definition "A passage submitted for the official ranking; it must not be later than the checkpoint's cutoff."
 concept RankedPassage:
   sub Passage
 
@@ -102,14 +374,29 @@ concept RankedPassage:
 
 # Timed at the finish line. The OWL definition is not materialized by the
 # showcase harness (no OWL reasoning), so the rule `finisher` infers it too.
+#@ sparnatural
+#@ glossary:
+#@   label "Finisher"
+#@   definition "A runner who was timed at the finish line."
 concept Finisher:
   equivalent to Runner
     with ^runner: Passage
       with checkpoint: = finish
 
+# A runner who passed a checkpoint strictly after its cutoff.
 # Inferred by the rules below.
+#@ sparnatural
+#@ glossary:
+#@   label "Timed out (DNF cutoff)"
+#@   alt_label "DNF"
+#@   definition "A runner who passed a checkpoint strictly after its cutoff and is therefore out of the race."
 concept DNFCutoff
 
+# A runner missing at least one mandatory gear item.
+#@ sparnatural
+#@ glossary:
+#@   label "Gear penalty"
+#@   definition "A runner who lacks at least one of the three mandatory gear items."
 concept GearPenalty
 
 # Strictly after the cutoff: a passage exactly at the cutoff stays in.

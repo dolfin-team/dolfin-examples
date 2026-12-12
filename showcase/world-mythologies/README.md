@@ -19,6 +19,10 @@ Greek, Norse, Hindu, Japanese (Shinto) and Maya figures on one shared model. God
 - Run `domains_by_tradition_count` to see which domains show up in the most traditions.
 - Run `artifacts_and_wielders` to list legendary weapons and who holds them.
 
+## Annotations
+
+`mythologies.dlf` carries `#@` annotations for the Agrafe tools. Pangloss shows a glossary entry (label, synonyms, definition) for every concept and relation. Eqlat lets you start a query from a figure, a deity, a hero, a creature, a realm, an artifact or a tradition, and filter figures by tradition or domain. There are no entry forms: this is a reference model, not one people fill in.
+
 ## Learn more
 
 - `one of:` enumerations (`Domain`)

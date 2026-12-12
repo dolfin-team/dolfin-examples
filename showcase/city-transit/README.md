@@ -47,24 +47,24 @@ not started.
 |---|---|---|
 | Package version | network/package.dlf:3 | `owl:Ontology` of the package |
 | Import at a pinned version | timetable/package.dlf:6 | `owl:imports <https://www.dolfin.fr/showcase/city-transit/network>` |
-| Prefix over an imported namespace | timetable/timetable.dlf:10, queries.dlf:1 | `@prefix net: <https://www.dolfin.fr/showcase/city-transit/network/network#>` |
-| Imported types | timetable/timetable.dlf:45, 58, 82 (`net:Stop`, `net:Line`) | `sh:class net:Line`, `rdfs:range net:Line`: by IRI, not copied |
-| Imported individuals in facts | timetable/timetable.dlf:135 (`affects net:HDV`) | `timetable:affects net:HDV` |
+| Prefix over an imported namespace | timetable/timetable.dlf:17, queries.dlf:1 | `@prefix net: <https://www.dolfin.fr/showcase/city-transit/network/network#>` |
+| Imported types | timetable/timetable.dlf:97, 139, 229 (`net:Stop`, `net:Line`) | `sh:class net:Line`, `rdfs:range net:Line`: by IRI, not copied |
+| Imported individuals in facts | timetable/timetable.dlf:341 (`affects net:HDV`) | `timetable:affects net:HDV` |
 | IRI prefix in mapping templates | timetable/mappings.dlf:5, 21, 48 (`net:{?line}`) | `timetable:line net:T3` |
-| Key fields | network/network.dlf:20, 32 | `owl:hasKey` + SHACL key rules |
-| Bounded floats | network/network.dlf:24-25 | `sh:maxInclusive "90"^^xsd:integer`; the negative bound is dropped, see K |
-| Dimension-typed field | network/network.dlf:40, timetable.dlf:30-31 (`length`, `speed`) | `"9.4"^^<https://dolfin.dev/unit/km>`, `dq:dimension` check |
-| `list of` | network/network.dlf:39 | `rdfs:range rdf:List`; not filled, see limitation A |
-| `inverse of` | network/network.dlf:46-47 | `owl:inverseOf network:serves` |
-| `symmetric` + `sub` | network/network.dlf:50-52 | `owl:SymmetricProperty`, `rdfs:subPropertyOf network:reachable_from` |
-| `transitive` | network/network.dlf:55-56 | `owl:TransitiveProperty` |
-| Closed sets with fixed fields | timetable/timetable.dlf:28-38 (`VehicleType`) | `VehicleType_CITADIS_302 timetable:capacity 200` … |
-| Duration bounds | timetable/timetable.dlf:49 | `sh:minInclusive "PT0S"^^xsd:duration ; sh:maxInclusive "PT5M"` |
-| Cross-package check | timetable/timetable.dlf:53-54 | `sh:sparql` over `net:serves` (`PassingTime: condition not met`) |
-| Inferred concept + check | timetable/timetable.dlf:65-70 (`LowFloorJourney`) | `sh:SPARQLRule` (membership) + `sh:sparql` |
-| `equivalent to` with `now()` | timetable/timetable.dlf:90-96 | `FILTER(?from <= NOW())`, `NOT EXISTS` for `none until` |
-| Rules on inferred classes | timetable/timetable.dlf:105, 113 | N3 rules |
-| Counting rule | timetable/timetable.dlf:124-127 (`at least 2 ?l:`) | `log:collectAllIn` + `list:length` |
+| Key fields | network/network.dlf:52, 139 | `owl:hasKey` + SHACL key rules |
+| Bounded floats | network/network.dlf:79, 92 | `sh:maxInclusive "90"^^xsd:integer`; the negative bound is dropped, see K |
+| Dimension-typed field | network/network.dlf:166, timetable.dlf:51-56 (`length`, `speed`) | `"9.4"^^<https://dolfin.dev/unit/km>`, `dq:dimension` check |
+| `list of` | network/network.dlf:157 | `rdfs:range rdf:List`; not filled, see limitation A |
+| `inverse of` | network/network.dlf:185-186 | `owl:inverseOf network:serves` |
+| `symmetric` + `sub` | network/network.dlf:196-198 | `owl:SymmetricProperty`, `rdfs:subPropertyOf network:reachable_from` |
+| `transitive` | network/network.dlf:207-208 | `owl:TransitiveProperty` |
+| Closed sets with fixed fields | timetable/timetable.dlf:38-71 (`VehicleType`) | `VehicleType_CITADIS_302 timetable:capacity 200` … |
+| Duration bounds | timetable/timetable.dlf:108 | `sh:minInclusive "PT0S"^^xsd:duration ; sh:maxInclusive "PT5M"` |
+| Cross-package check | timetable/timetable.dlf:112-113 | `sh:sparql` over `net:serves` (`PassingTime: condition not met`) |
+| Inferred concept + check | timetable/timetable.dlf:174-179 (`LowFloorJourney`) | `sh:SPARQLRule` (membership) + `sh:sparql` |
+| `equivalent to` with `now()` | timetable/timetable.dlf:282-292 | `FILTER(?from <= NOW())`, `NOT EXISTS` for `none until` |
+| Rules on inferred classes | timetable/timetable.dlf:311, 319 | N3 rules |
+| Counting rule | timetable/timetable.dlf:330-333 (`at least 2 ?l:`) | `log:collectAllIn` + `list:length` |
 | XML mapping (XPath) | timetable/mappings.dlf:11, 37 | 60 rows → 108 facts |
 | `case` values | timetable/mappings.dlf:22, 27, 49, 66 | enum members, `xsd:time`, `xsd:duration` literals |
 | Inverse query pattern | timetable/queries.dlf:8, 18 (`is net:serves of ?_line`) | `?_line net:serves ?_stop` |

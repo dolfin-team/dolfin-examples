@@ -7,15 +7,20 @@
 #
 # Facts are dated against now = 2026-06-23T07:45:00Z (validate/now), a
 # Tuesday morning: of the four disruptions at the end, only D-0412 is active.
-prefix fr.dolfin.showcase.city_transit.network.network as net
-
+#
 # A misspelt imported name, `has stop: one net:Stopp` in PassingTime below,
 # passes `radeau check` (exit 0, "✓ No linting issues found": rust/BUGS.md),
 # and fails `radeau build`:
 #   Error: Code generation error: Unresolved type reference: https://www.dolfin.fr/showcase/city-transit/network/network#Stopp
 # Imported names are written `net:Stop`: the dotted `net.Stop` builds, but
 # `radeau check` reports `error[S001]: type `net.Stop` is not declared`.
+prefix fr.dolfin.showcase.city_transit.network.network as net
 
+# The kind of day a journey runs on.
+#@ sparnatural
+#@ glossary:
+#@   label "Day type"
+#@   definition "The kind of day a service journey runs on: weekday, Saturday or Sunday."
 concept DayType:
   one of:
     WEEKDAY
@@ -25,10 +30,38 @@ concept DayType:
 # Low-floor vehicles are boarded step-free, so they only run where every stop
 # is `accessible` (check on LowFloorJourney). The standard bus is the old
 # high-floor fleet.
+#@ sparnatural
+#@ glossary:
+#@   label "Vehicle type"
+#@   alt_label "Rolling stock"
+#@   definition "A model of tram or bus in the fleet, with its passenger capacity, length, top speed and floor height."
 concept VehicleType:
+  # Passengers it carries, seated and standing.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Capacity"
+  #@ glossary:
+  #@   label "Capacity"
+  #@   definition "The number of passengers the vehicle carries, seated and standing."
   has capacity: one int
+
+  # Overall length of the vehicle.
+  #@ glossary:
+  #@   label "Vehicle length"
   has length: one length
+
+  # Top speed in service.
+  #@ glossary:
+  #@   label "Top speed"
   has max_speed: one speed
+
+  # Boarded step-free from the platform.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Low floor"
+  #@ glossary:
+  #@   label "Low floor"
+  #@   definition "Whether passengers board the vehicle step-free from the platform."
   has low_floor: one boolean
 
   one of:
@@ -40,12 +73,38 @@ concept VehicleType:
 # One call of a journey at a stop. `journey` points back to the journey (the
 # mapping writes both directions): a condition only walks forward from its
 # focus node, so the cross-package check below starts from the passing time.
+#@ sparnatural
+#@ glossary:
+#@   label "Passing time"
+#@   alt_label "Call"
+#@   definition "One call of a service journey at a stop, with its departure time and optional dwell time."
 concept PassingTime:
+  # The journey this call belongs to.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Journey"
+  #@ glossary:
+  #@   label "Journey"
+  #@   definition "The service journey this call belongs to."
   has journey: one ServiceJourney
+  # The stop called at, from the network package.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Stop"
+  #@ glossary:
+  #@   label "Stop"
+  #@   definition "The stop of the network where the vehicle calls."
   has stop: one net:Stop
+  # Scheduled departure time from the stop.
+  #@ glossary:
+  #@   label "Departure time"
+  #@   definition "The scheduled time the vehicle leaves the stop."
   has departure: one time
 
   # Time spent at the stop before `departure`.
+  #@ glossary:
+  #@   label "Dwell time"
+  #@   definition "How long the vehicle waits at the stop before departing, at most five minutes."
   has dwell: optional duration [ >= duration(0s), <= duration(5min) ]
 
   # Cross-package: the stop is one the journey's line serves (`net:serves`,
@@ -53,15 +112,65 @@ concept PassingTime:
   check
     [ $ stop ?s, journey [ line [ some net:serves [ = ?s ] ] ] ]
 
+# One scheduled trip of a vehicle along a line, from terminus to terminus.
+#@ sparnatural
+#@ glossary:
+#@   label "Service journey"
+#@   alt_label "Trip"
+#@   alt_label "Run"
+#@   definition "One scheduled trip of a vehicle along a line, with the stops it calls at and their times."
 concept ServiceJourney:
+  # Identifier from the operations export.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Journey ID"
+  #@ glossary:
+  #@   label "Journey ID"
+  #@   definition "The identifier of the journey in the operations export."
   has key journey_id: string
+
+  # The line it runs on, from the network package.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Line"
+  #@ glossary:
+  #@   label "Line"
+  #@   definition "The line of the network the journey runs on."
   has line: one net:Line
+
+  # The type of vehicle that runs the journey.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Vehicle type"
+  #@ glossary:
+  #@   label "Vehicle type"
+  #@   definition "The model of tram or bus that runs the journey."
   has vehicle: one VehicleType
+
+  # Its calls at stops.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Passing time"
+  #@ glossary:
+  #@   label "Passing times"
+  #@   definition "The calls the journey makes at stops."
   has passing_times: some PassingTime
+
+  # The kind of day it runs on.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Day type"
+  #@ glossary:
+  #@   label "Day type"
+  #@   definition "The kind of day the journey runs on."
   has day_type: one DayType
 
 # A journey run by a low-floor vehicle: inferred from the vehicle type, and
 # checked to call at step-free stops only.
+#@ sparnatural
+#@ glossary:
+#@   label "Low-floor journey"
+#@   definition "A service journey run by a low-floor vehicle; it may only call at step-free stops."
 concept LowFloorJourney:
   equivalent to ServiceJourney
     [ vehicle [ low_floor [ = true ] ] ]
@@ -69,6 +178,11 @@ concept LowFloorJourney:
   check
     [ all passing_times [ stop [ net:accessible [ = true ] ] ] ]
 
+# Why a disruption happens.
+#@ sparnatural
+#@ glossary:
+#@   label "Disruption cause"
+#@   definition "What causes a disruption: works, an accident, a strike, an event or the weather."
 concept Cause:
   one of:
     WORKS
@@ -77,27 +191,119 @@ concept Cause:
     EVENT
     WEATHER
 
+# An event that stops or diverts service at one or more stops for a while.
+#@ sparnatural
+#@ glossary:
+#@   label "Disruption"
+#@   alt_label "Service alert"
+#@   definition "An event that stops or diverts service at one or more stops, from a start time until an optional end time."
+#@ form:
+#@   title "Report a disruption"
+#@   display id
 concept Disruption:
+  # Reference of the disruption, e.g. D-0412.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Reference"
+  #@ glossary:
+  #@   label "Disruption reference"
+  #@   definition "The reference of the disruption, such as D-0412."
+  #@ form:
+  #@   label "Reference"
+  #@   placeholder "D-0417"
+  #@   row 1
+  #@   col 1
   has key id: string
+
+  # The stops where service is stopped or diverted.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Affected stop"
+  #@ glossary:
+  #@   label "Affects"
+  #@   definition "A stop where service is stopped or diverted."
+  #@ form:
+  #@   label "Affected stops"
+  #@   help "Every stop where service is stopped or diverted."
+  #@   row 2
   has affects: some net:Stop
+
+  # When the disruption starts.
+  #@ sparnatural:
+  #@   widget date_range
+  #@   label "From"
+  #@ glossary:
+  #@   label "Start"
+  #@   definition "When the disruption starts."
+  #@ form:
+  #@   label "From"
+  #@   group "When"
+  #@   row 3
+  #@   col 1
   has from: one date_time
+
+  # When it ends; none means until further notice.
+  #@ sparnatural:
+  #@   widget date_range
+  #@   label "Until"
+  #@ glossary:
+  #@   label "End"
+  #@   definition "When the disruption ends; with no end it lasts until further notice."
+  #@ form:
+  #@   label "Until"
+  #@   help "Leave empty for until further notice."
+  #@   group "When"
+  #@   row 3
+  #@   col 2
   has until: optional date_time
+
+  # What causes it.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Cause"
+  #@ glossary:
+  #@   label "Cause"
+  #@   definition "What causes the disruption."
+  #@ form:
+  #@   label "Cause"
+  #@   widget select
+  #@   default WORKS
+  #@   row 1
+  #@   col 2
   has cause: one Cause
 
 # A disruption in force at now(): started, and either open-ended (until
 # further notice) or not over yet. Two concepts, one per case; each has its
 # rule below.
+#@ sparnatural
+#@ glossary:
+#@   label "Open-ended disruption in force"
+#@   definition "A disruption that has started and has no end: in force until further notice."
 concept OpenDisruption:
   equivalent to Disruption
     [ from [ <= now() ], none until ]
 
+#@ sparnatural
+#@ glossary:
+#@   label "Current disruption"
+#@   definition "A disruption that has started and whose end has not come yet."
 concept CurrentDisruption:
   equivalent to Disruption
     [ from [ <= now() ], some until [ >= now() ] ]
 
 # Inferred by the rules below.
+#@ sparnatural
+#@ glossary:
+#@   label "Disrupted journey"
+#@   definition "A service journey that calls at a stop affected by a disruption in force now."
 concept DisruptedJourney
 
+# A stop served by two lines or more.
+#@ sparnatural
+#@ glossary:
+#@   label "Interchange"
+#@   alt_label "Transfer stop"
+#@   definition "A stop where passengers can change between two or more lines."
 concept Interchange
 
 # A journey calling at a stop that an active disruption affects, open-ended

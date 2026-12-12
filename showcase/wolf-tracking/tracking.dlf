@@ -6,57 +6,254 @@
 #   M17  1 night in ALP_CABANE, 2 night fixes            -> under the threshold of 3
 #   M31  3 night fixes in ALP_LAUSES, before its season  -> not raids
 
+# Sex of a wolf.
+#@ sparnatural
+#@ glossary:
+#@   label "Sex"
+#@   definition "The sex of a wolf: female or male."
 concept Sex:
   one of:
     FEMALE
     MALE
 
+# A wolf pack living in the park.
+#@ sparnatural
+#@ glossary:
+#@   label "Pack"
+#@   definition "A family group of wolves sharing a home range in the park."
 concept Pack:
+  # Short identifier of the pack.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Code"
+  #@ glossary:
+  #@   label "Pack code"
   has key code: string
+
+  # Name of the pack.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Name"
+  #@ glossary:
+  #@   label "Pack name"
   has label: one string
 
   one of:
     NORD_VALLON [code "NORD_VALLON", label "Meute du Nord-Vallon"]
     CRETE_BLANCHE [code "CRETE_BLANCHE", label "Meute de la Crête Blanche"]
 
+# A wolf fitted with a GPS collar.
 # The team uses field names (F23 is the 23rd female collared), not human names.
+#@ sparnatural
+#@ glossary:
+#@   label "Wolf"
+#@   alt_label "Collared wolf"
+#@   definition "A wolf fitted with a GPS collar, identified by the collar's ID."
+#@   scope_note "Wolves have field names, not human names: F23 is the 23rd female collared."
+#@ form:
+#@   title "Register a collared wolf"
+#@   display name
 concept Wolf:
+  # Identifier printed on the GPS collar.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Collar ID"
+  #@ glossary:
+  #@   label "Collar ID"
+  #@   definition "The identifier of the GPS collar the wolf wears; it identifies the wolf."
+  #@ form:
+  #@   placeholder "PHV-0612"
+  #@   row 1
+  #@   col 1
   has key collar_id: string
+
+  # Field name of the wolf, e.g. F23.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Field name"
+  #@ glossary:
+  #@   label "Field name"
+  #@   definition "The team's working name for the wolf: sex letter and collar number, such as F23."
+  #@ form:
+  #@   label "Field name"
+  #@   placeholder "F12"
+  #@   help "Sex letter (F or M) and collaring number."
+  #@   row 1
+  #@   col 2
   has name: one string
+
+  # Sex of the wolf.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Sex"
+  #@ glossary:
+  #@   label "Sex"
+  #@ form:
+  #@   widget radio
+  #@   row 2
+  #@   col 1
   has sex: one Sex
+
+  # Pack the wolf belongs to.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Pack"
+  #@ glossary:
+  #@   label "Pack"
+  #@   definition "The pack the wolf belongs to."
+  #@ form:
+  #@   widget select
+  #@   row 2
+  #@   col 2
   has pack: one Pack
+
+  # Day the collar was fitted.
+  #@ sparnatural:
+  #@   widget date_range
+  #@   label "Collared on"
+  #@ glossary:
+  #@   label "Collared on"
+  #@   definition "The day the GPS collar was fitted; no fix can be earlier."
+  #@ form:
+  #@   label "Collared on"
+  #@   row 3
   has collared_on: one date
 
+  # Lowest elevation the wolf was recorded at.
   # Filled by the rule `elevation_range`.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Lowest elevation"
+  #@ glossary:
+  #@   label "Lowest elevation"
+  #@   definition "The lowest elevation among the wolf's collar fixes."
   has lowest: optional length
+
+  # Highest elevation the wolf was recorded at.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Highest elevation"
+  #@ glossary:
+  #@   label "Highest elevation"
+  #@   definition "The highest elevation among the wolf's collar fixes."
   has highest: optional length
 
 # One GPS fix. A collar that loses its link uploads its buffer again: the
 # same collar at the same instant is the same fix (owl:hasKey, owl:sameAs).
+#@ sparnatural
+#@ glossary:
+#@   label "Fix"
+#@   alt_label "GPS fix"
+#@   alt_label "Collar position"
+#@   definition "One position reported by a wolf's GPS collar: where, when, and how precise."
 concept Fix:
   key:
+    # Collar (and so wolf) that reported the fix.
+    #@ sparnatural:
+    #@   widget list
+    #@   label "Wolf"
+    #@ glossary:
+    #@   label "Wolf"
+    #@   definition "The collared wolf that reported the fix."
     has collar: Wolf
+
+    # UTC timestamp of the fix, as text.
+    #@ sparnatural:
+    #@   widget text
+    #@   label "Time (UTC)"
+    #@ glossary:
+    #@   label "Time (UTC)"
+    #@   definition "The UTC timestamp of the fix, kept as text."
     has at: string
 
   # Minutes since 1970-01-01T00:00Z, for the time windows of rangers.Sighting.
+  #@ glossary:
+  #@   label "Minutes since epoch"
+  #@   definition "The fix time as a count of minutes since 1970-01-01T00:00Z."
   has t_min: one int
+
+  # Calendar day of the fix.
+  #@ sparnatural:
+  #@   widget date_range
+  #@   label "Day"
+  #@ glossary:
+  #@   label "Day"
+  #@   definition "The calendar day of the fix."
   has day: one date
+
+  # Latitude in WGS84 decimal degrees.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Latitude"
+  #@ glossary:
+  #@   label "Latitude"
+  #@   definition "North-south position of the fix in WGS84 decimal degrees."
   has lat: one float [ >= -90, <= 90 ]
+
+  # Longitude in WGS84 decimal degrees.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Longitude"
+  #@ glossary:
+  #@   label "Longitude"
+  #@   definition "East-west position of the fix in WGS84 decimal degrees."
   has lon: one float [ >= -180, <= 180 ]
+
+  # Height above sea level.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Elevation"
+  #@ glossary:
+  #@   label "Elevation"
+  #@   definition "Height above sea level."
   has elevation: one length
+
+  # Number of satellites used for the position.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Satellites"
+  #@ glossary:
+  #@   label "Satellites"
+  #@   definition "The number of GPS satellites used to compute the fix; fewer than 4 gives no 3D solution."
   has satellites: one int [ >= 0 ]
+
+  # Horizontal dilution of precision: lower is better.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "HDOP"
+  #@ glossary:
+  #@   label "HDOP"
+  #@   alt_label "Horizontal dilution of precision"
+  #@   definition "Horizontal dilution of precision of the fix: lower is better, above 5 the fix is not trusted."
   has hdop: one float [ >= 0 ]
 
+  # True when the fix was taken at night, local time.
   # Local Europe/Paris hour outside 06:00-21:00, computed by the generator.
+  #@ glossary:
+  #@   label "At night"
+  #@   definition "True when the fix was taken between 21:00 and 06:00 Europe/Paris local time."
   has is_night: one boolean
+
+  # Park zone the fix falls in (inferred).
+  #@ sparnatural:
+  #@   widget list
+  #@   label "In zone"
+  #@ glossary:
+  #@   label "In zone"
+  #@   definition "A park zone whose bounding box contains the fix."
   has in: zones.Zone
 
   # No fix before the collar was fitted.
   check
     [ $ day ?d, collar [ collared_on [ <= ?d ] ] ]
 
+# A fix computed from fewer than 4 satellites.
 # Fewer than 4 satellites gives no 3D solution: the receiver cannot report a
 # good HDOP. A weak fix that claims one is corrupt collar data.
+#@ sparnatural
+#@ glossary:
+#@   label "Weak fix"
+#@   definition "A fix computed from fewer than four satellites; its HDOP must be 2.0 or more."
 concept WeakFix:
   equivalent to Fix
     [ satellites [ < 4 ] ]
@@ -64,20 +261,44 @@ concept WeakFix:
   check
     [ hdop [ >= 2.0 ] ]
 
+# A fix taken at night, local time.
 # Inferred by the rules below.
+#@ sparnatural
+#@ glossary:
+#@   label "Night fix"
+#@   definition "A fix taken between 21:00 and 06:00 local time."
 concept NightFix:
   sub Fix
 
+# A fix too imprecise to trust: HDOP above 5 or fewer than 4 satellites.
+#@ sparnatural
+#@ glossary:
+#@   label "Unreliable fix"
+#@   definition "A fix too imprecise to trust: HDOP above 5.0 or fewer than four satellites."
 concept UnreliableFix:
   sub Fix
 
 # A reliable night fix in an alpage during its grazing season. Not `sub Fix`,
 # and the aggregate rules below assert classes only: see the README limitations
 # (retox stratification).
+#@ sparnatural
+#@ glossary:
+#@   label "Raid fix"
+#@   definition "A reliable night fix inside an alpage during its grazing season."
 concept RaidFix
 
+# A wolf with at least 3 raid fixes.
+#@ sparnatural
+#@ glossary:
+#@   label "Alpage raider"
+#@   definition "A wolf with at least three raid fixes: it enters the sheep pastures at night during the grazing season."
 concept AlpageRaider
 
+# A pack with at least one alpage raider.
+#@ sparnatural
+#@ glossary:
+#@   label "Problem pack"
+#@   definition "A pack with at least one alpage raider among its wolves."
 concept ProblemPack
 
 rule in_zone:

@@ -3,73 +3,311 @@
 # each site's smart meter reports, every day, the energy it imported and
 # exported and the highest power it drew (readings.dlf).
 
+# What a site is: a home, a school or the dairy.
+#@ sparnatural
+#@ glossary:
+#@   label "Site kind"
+#@   definition "What a site of the community is: a household, a school or day-camp, or the dairy."
 concept SiteKind:
   one of:
     HOUSEHOLD
     SCHOOL
     DAIRY
 
+# A low-voltage line of the grid that several sites hang off.
+#@ sparnatural
+#@ glossary:
+#@   label "Feeder"
+#@   alt_label "Low-voltage feeder"
+#@   alt_label "Départ BT"
+#@   definition "A low-voltage line of the distribution grid that several sites are connected to, with a cap on the solar power injected into it."
 concept Feeder:
+  # Grid code of the feeder, e.g. DEPART_A.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Feeder code"
+  #@ glossary:
+  #@   label "Feeder code"
+  #@   definition "The grid operator's code of the feeder, such as DEPART_A."
   has key code: string
+
+  # Most solar power the feeder may take back from its sites.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Max injection"
+  #@ glossary:
+  #@   label "Maximum injection"
+  #@   definition "The most solar power the sites of the feeder may inject into it at once."
   has max_injection: power
 
   one of:
     DEPART_A [code "DEPART_A", max_injection quantity(60 kW)]
     DEPART_B [code "DEPART_B", max_injection quantity(60 kW)]
 
+# A member of the community with its own smart meter: a home, the school,
+# the day-camp or the dairy.
+#@ sparnatural
+#@ glossary:
+#@   label "Site"
+#@   alt_label "Delivery point"
+#@   alt_label "Member"
+#@   definition "A place with its own smart meter that belongs to the energy community: a household, a school or the dairy."
+#@ form:
+#@   title "Register a site"
+#@   display name
 concept Site:
   # A 14-digit delivery point number, as Enedis PDLs (invented).
+  #@ sparnatural:
+  #@   widget text
+  #@   label "PDL"
+  #@ glossary:
+  #@   label "Delivery point number"
+  #@   alt_label "PDL"
+  #@   definition "The 14-digit number of the site's delivery point on the grid (PDL), as on the electricity bill."
+  #@ form:
+  #@   label "Delivery point number (PDL)"
+  #@   placeholder "26140000000121"
+  #@   help "The 14 digits printed on the electricity bill."
+  #@   row 1
+  #@   col 1
   has key pdl: string
+
+  # Name of the site, e.g. Foyer Achard.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Name"
+  #@ glossary:
+  #@   label "Site name"
+  #@ form:
+  #@   label "Name"
+  #@   placeholder "Foyer Bertrand"
+  #@   row 1
+  #@   col 2
   has name: one string
+
+  # Household, school or dairy.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Kind"
+  #@ glossary:
+  #@   label "Site kind"
+  #@   definition "What the site is: a household, a school or the dairy."
+  #@ form:
+  #@   label "Kind"
+  #@   widget radio
+  #@   default HOUSEHOLD
+  #@   row 2
   has kind: one SiteKind
+
+  # The feeder the site is connected to.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Feeder"
+  #@ glossary:
+  #@   label "Feeder"
+  #@   definition "The low-voltage feeder the site is connected to."
+  #@ form:
+  #@   label "Feeder"
+  #@   widget select
+  #@   group "Grid connection"
+  #@   row 3
+  #@   col 1
   has feeder: one Feeder
 
   # Enedis contracts are in kVA (apparent power). No `VA` unit is built in,
   # and a comparison with a `unitdef kVA` unit compiles to a string compare
   # (rust/BUGS.md, seed-cooperative D), so contracts are in kW: at a power
   # factor of 1, 6 kVA draws 6 kW.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Contracted power"
+  #@ glossary:
+  #@   label "Contracted power"
+  #@   alt_label "Subscribed power"
+  #@   definition "The most power the site's electricity contract lets it draw from the grid."
+  #@ form:
+  #@   label "Contracted power"
+  #@   placeholder "6 kW"
+  #@   help "The power on the contract, in kW (a 6 kVA contract is 6 kW)."
+  #@   group "Grid connection"
+  #@   row 3
+  #@   col 2
   has contracted_power: one power
 
+# Rooftop solar panels on a site.
+#@ sparnatural
+#@ glossary:
+#@   label "PV installation"
+#@   alt_label "Solar installation"
+#@   definition "A set of rooftop solar (photovoltaic) panels on one site of the community."
+#@ form:
+#@   title "Commission a PV installation"
+#@   display site
 concept Installation:
+  # The site the record belongs to.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Site"
+  #@ glossary:
+  #@   label "Site"
+  #@   definition "The site the installation or reading belongs to."
+  #@ form:
+  #@   label "Site"
+  #@   help "The site whose roof carries the panels."
+  #@   row 1
   has site: one Site
+
+  # Rated output of the panels.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Peak power"
+  #@ glossary:
+  #@   label "Peak power"
+  #@   alt_label "kWp"
+  #@   definition "The rated output of the panels in full sun."
+  #@ form:
+  #@   label "Peak power"
+  #@   placeholder "3 kW"
+  #@   row 2
+  #@   col 1
   has peak_power: one power
+
+  # When the installation went into service.
+  #@ sparnatural:
+  #@   widget date_range
+  #@   label "Commissioned on"
+  #@ glossary:
+  #@   label "Commissioned on"
+  #@   definition "The date the installation went into service."
+  #@ form:
+  #@   label "Commissioned on"
+  #@   row 2
+  #@   col 2
   has commissioned: one date
 
+# What a site's smart meter reports for one day.
+#@ sparnatural
+#@ glossary:
+#@   label "Daily reading"
+#@   alt_label "Meter reading"
+#@   definition "What one site's smart meter reports for one day: the energy imported and exported, and the highest power drawn."
 concept DailyReading:
   key:
+    # The site the record belongs to.
+    #@ sparnatural:
+    #@   widget autocomplete
+    #@   label "Site"
+    #@ glossary:
+    #@   label "Site"
+    #@   definition "The site the installation or reading belongs to."
     has site: Site
+    # The day the reading covers.
+    #@ sparnatural:
+    #@   widget date_range
+    #@   label "Day"
+    #@ glossary:
+    #@   label "Day"
+    #@   definition "The day the reading covers."
     has day: date
 
+  # A school or working day, as opposed to a weekend or public holiday.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Working day"
+  #@ glossary:
+  #@   label "Working day"
+  #@   definition "Whether the day of the reading is a working day."
   has working_day: one boolean
   # Not negative: see InvalidReading below.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Energy imported"
+  #@ glossary:
+  #@   label "Energy imported"
+  #@   alt_label "Consumption from the grid"
+  #@   definition "The energy the site drew from the grid that day."
   has imported: one energy
+  # Energy fed into the grid that day.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Energy exported"
+  #@ glossary:
+  #@   label "Energy exported"
+  #@   alt_label "Injection"
+  #@   definition "The solar energy the site fed into the grid that day."
   has exported: one energy
+  # Highest power drawn that day.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Peak draw"
+  #@ glossary:
+  #@   label "Peak draw"
+  #@   definition "The highest power the site drew from the grid that day."
   has peak_draw: one power
 
 # What the rules below conclude. Plain concepts, not `sub Site`: a `Site`
 # subclass derived by a rule puts the `pdl` key rule in a later stratum,
 # which SHACL refuses (rust/BUGS.md, high-school).
+#@ sparnatural
+#@ glossary:
+#@   label "Producer"
+#@   alt_label "Prosumer"
+#@   definition "A site with at least one PV installation."
 concept Producer
 
+# A site that drew more than its contract allows.
+#@ sparnatural
+#@ glossary:
+#@   label "Over contract"
+#@   definition "A site whose highest daily peak draw of the month is above its contracted power."
 concept OverContract
 
+# A feeder with five producers or more.
+#@ sparnatural
+#@ glossary:
+#@   label "Crowded feeder"
+#@   definition "A feeder with five producer sites or more: on a sunny noon they all export at once."
 concept CrowdedFeeder
 
+# A producer that exported nothing all month.
+#@ sparnatural
+#@ glossary:
+#@   label "Idle installation"
+#@   definition "A producer site that exported no energy all month: a broken inverter or a meter not yet connected."
 concept IdleInstallation
 
+# A school that looks closed from its imports.
+#@ sparnatural
+#@ glossary:
+#@   label "School on holiday"
+#@   definition "A school whose average working-day import since 6 July is under 40 kWh: it is closed."
 concept SchoolOnHoliday
 
 # A reading the hub rejects: a negative energy. It cannot stand without the
 # operator's correction note. (A `[ >= 0 ]` bound on a quantity field rejects
 # every value, and a quantity `check` never fails: rust/BUGS.md,
 # hospital-pharmacy A and B. A rule compares quantities by magnitude.)
+#@ sparnatural
+#@ glossary:
+#@   label "Invalid reading"
+#@   definition "A daily reading with a negative energy, which the data hub rejects until the operator adds a correction note."
 concept InvalidReading:
+  # The operator's note on how the reading was corrected.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Correction"
+  #@ glossary:
+  #@   label "Correction note"
+  #@   definition "The operator's note explaining how the invalid reading was corrected."
   has correction: one string
 
 # The month's imported energy of a site, computed by `monthly_import_total`.
 # A property, not a `has … energy`: a sum over mixed units is in the SI unit
 # kg.m2.s-2 (J), which has no `dq:` definition, so the energy check would
 # reject it (rust/BUGS.md, solar-community B).
+#@ glossary:
+#@   label "Monthly import"
+#@   definition "The energy a site drew from the grid over the month, the sum of its daily imports."
 property monthly_import: Site -> float
 
 # Stratum 0: a plain rule. Every rule below counts or groups Producers, so it

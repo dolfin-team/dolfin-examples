@@ -170,10 +170,10 @@ export
   from query bulletin_s1
   map:
     "Numéro étudiant" as ?num
-    "Nom" as ?nom
-    "Prénom" as ?prenom
-    "Moyenne" as ?moyenne as float
-    "Décision" as ?decision
+    "Nom"             as ?nom
+    "Prénom"          as ?prenom
+    "Moyenne"         as ?moyenne as float
+    "Décision"        as ?decision
   to:
     <export://bulletins.xlsx> as XLSX
     sheet "Semestre 1"
@@ -182,10 +182,10 @@ export
   from query bulletin_s2
   map:
     "Numéro étudiant" as ?num
-    "Nom" as ?nom
-    "Prénom" as ?prenom
-    "Moyenne" as ?moyenne as float
-    "Décision" as ?decision
+    "Nom"             as ?nom
+    "Prénom"          as ?prenom
+    "Moyenne"         as ?moyenne as float
+    "Décision"        as ?decision
   to:
     <export://bulletins.xlsx> as XLSX
     sheet "Semestre 2"
@@ -194,10 +194,10 @@ export
   from query amenagements
   map:
     "Numéro étudiant" as ?num
-    "Nom" as ?nom
-    "Prénom" as ?prenom
-    "UE" as ?ue
-    "Note" as ?note as float
+    "Nom"             as ?nom
+    "Prénom"          as ?prenom
+    "UE"              as ?ue
+    "Note"            as ?note as float
   to:
     <export://bulletins.xlsx> as XLSX
     sheet "Aménagements"
@@ -215,8 +215,8 @@ export
   map:
     "Numéro étudiant" as ?num
       order asc
-    "Nom" as ?nom
-    "Prénom" as ?prenom
+    "Nom"             as ?nom
+    "Prénom"          as ?prenom
     "Jours d'absence" as ?jours as int
   to:
     <export://absences.csv> as CSV
@@ -224,11 +224,11 @@ export
 export
   from query service
   map:
-    "Nom" as ?nom
-    "Prénom" as ?prenom
-    "UE" as ?code
-    "Intitulé" as ?intitule
-    "Heures prévues" as ?prevues as float
+    "Nom"              as ?nom
+    "Prénom"           as ?prenom
+    "UE"               as ?code
+    "Intitulé"         as ?intitule
+    "Heures prévues"   as ?prevues as float
     "Heures réalisées" as ?realisees as float
   to:
     <export://heures-enseignants.xlsx> as XLSX
@@ -237,11 +237,11 @@ export
 export
   from query seances
   map:
-    "Séance" as ?id
-    "Date" as ?jour as date
+    "Séance"     as ?id
+    "Date"       as ?jour as date
     "Enseignant" as ?nom
-    "UE" as ?code
-    "Durée (h)" as ?duree as quantity(h)
+    "UE"         as ?code
+    "Durée (h)"  as ?duree as quantity(h)
   to:
     <export://heures-enseignants.xlsx> as XLSX
     sheet "Séances"
@@ -249,10 +249,10 @@ export
 export
   from query depassements
   map:
-    "Nom" as ?nom
-    "Prénom" as ?prenom
-    "UE" as ?code
-    "Heures prévues" as ?prevues as float
+    "Nom"              as ?nom
+    "Prénom"           as ?prenom
+    "UE"               as ?code
+    "Heures prévues"   as ?prevues as float
     "Heures réalisées" as ?realisees as float
   to:
     <export://heures-enseignants.xlsx> as XLSX
@@ -261,10 +261,10 @@ export
 export
   from query sous_service
   map:
-    "Nom" as ?nom
-    "Prénom" as ?prenom
-    "UE" as ?code
-    "Heures prévues" as ?prevues as float
+    "Nom"              as ?nom
+    "Prénom"           as ?prenom
+    "UE"               as ?code
+    "Heures prévues"   as ?prevues as float
     "Heures réalisées" as ?realisees as float
   to:
     <export://heures-enseignants.xlsx> as XLSX
@@ -273,10 +273,10 @@ export
 export
   from query bulletin_s1
   map:
-    "$.numero" as ?num
-    "$.identite.nom" as ?nom
-    "$.identite.prenom" as ?prenom
-    "$.semestre1.moyenne" as ?moyenne as float
+    "$.numero"             as ?num
+    "$.identite.nom"       as ?nom
+    "$.identite.prenom"    as ?prenom
+    "$.semestre1.moyenne"  as ?moyenne as float
     "$.semestre1.decision" as ?decision
   to:
     <export://resultats-s1.json> as JSONPath

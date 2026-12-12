@@ -2,4 +2,4 @@ package realestate:
   dolfin_version "1"
   version "1.0.0"
   author "Dolfin Examples"
-  description "Standalone real-estate listing data model"
+  description "Real-estate sales: agents, properties, listings and buyer offers, with rules that flag luxury properties and stale listings"

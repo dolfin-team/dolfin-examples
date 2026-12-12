@@ -1,4 +1,8 @@
 # The format of a meeting.
+#@ sparnatural
+#@ glossary:
+#@   label "Meeting type"
+#@   definition "The format of a meeting: standup, planning, one-on-one, retro or all-hands."
 concept MeetingType:
   has key code: string
 
@@ -10,6 +14,11 @@ concept MeetingType:
     ALL_HANDS [code "all_hands"]
 
 # Whether an invitee has responded, and how.
+#@ sparnatural
+#@ glossary:
+#@   label "RSVP status"
+#@   alt_label "Response"
+#@   definition "An invitee's answer to a meeting invitation: pending, accepted, declined or tentative."
 concept RSVPStatus:
   one of:
     Pending
@@ -19,30 +28,209 @@ concept RSVPStatus:
 
 # Local stand-in for the identity record. Once dolfin supports import,
 # this would be `import person.Person` instead of a local declaration.
+#@ sparnatural
+#@ glossary:
+#@   label "Person"
+#@   alt_label "Participant"
+#@   definition "Someone who organizes or attends meetings, identified by their email address."
+#@ form:
+#@   title "Add a person"
+#@   display lastName
 concept Person:
+  # Email address; identifies the person.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Email"
+  #@ glossary:
+  #@   label "Email"
+  #@ form:
+  #@   label "Email address"
+  #@   widget email
+  #@   placeholder "priya@example.com"
+  #@   row 1
   has key email: string
+
+  #@ sparnatural:
+  #@   widget text
+  #@   label "First name"
+  #@ glossary:
+  #@   label "First name"
+  #@ form:
+  #@   placeholder "Priya"
+  #@   row 2
+  #@   col 1
   has firstName: one string
+
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Last name"
+  #@ glossary:
+  #@   label "Last name"
+  #@ form:
+  #@   placeholder "Natarajan"
+  #@   row 2
+  #@   col 2
   has lastName: one string
 
 # One invitee's response to a meeting.
+#@ sparnatural
+#@ glossary:
+#@   label "Invitation"
+#@   definition "One person's invitation to a meeting, with their response."
+#@ form:
+#@   title "Invite someone"
 concept Invitation:
+  # Person invited.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Attendee"
+  #@ glossary:
+  #@   label "Attendee"
+  #@   alt_label "Invitee"
+  #@ form:
+  #@   row 1
+  #@   col 1
   has attendee: one Person
+
+  # Their answer so far.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "RSVP"
+  #@ glossary:
+  #@   label "RSVP status"
+  #@ form:
+  #@   label "RSVP"
+  #@   widget select
+  #@   default Pending
+  #@   row 1
+  #@   col 2
   has status: one RSVPStatus
 
 # A scheduled gathering between two or more people.
+#@ sparnatural
+#@ glossary:
+#@   label "Meeting"
+#@   alt_label "Event"
+#@   definition "A scheduled gathering of two or more people, with an organizer, a time slot and invitees."
+#@ form:
+#@   title "Schedule a meeting"
+#@   display title
 concept Meeting:
+  # Meeting title; identifies the meeting.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Title"
+  #@ glossary:
+  #@   label "Title"
+  #@ form:
+  #@   placeholder "Platform Daily Standup"
+  #@   row 1
   has key title: string
+
+  # Person who called the meeting.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Organizer"
+  #@ glossary:
+  #@   label "Organizer"
+  #@   alt_label "Host"
+  #@   definition "The person who scheduled the meeting."
+  #@ form:
+  #@   row 2
+  #@   col 1
   has organizer: one Person
+
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Meeting type"
+  #@ glossary:
+  #@   label "Meeting type"
+  #@ form:
+  #@   widget select
+  #@   row 2
+  #@   col 2
   has type: one MeetingType
+
+  # Start time, as an ISO 8601 timestamp.
   # startTime/endTime are plain strings here — swap for a proper datetime type once one is imported.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Start time"
+  #@ glossary:
+  #@   label "Start time"
+  #@ form:
+  #@   placeholder "2026-07-08T09:00:00Z"
+  #@   help "ISO 8601 date and time, such as 2026-07-08T09:00:00Z."
+  #@   group "When and where"
+  #@   row 3
+  #@   col 1
   has startTime: one string
+
+  # End time, as an ISO 8601 timestamp.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "End time"
+  #@ glossary:
+  #@   label "End time"
+  #@ form:
+  #@   placeholder "2026-07-08T09:15:00Z"
+  #@   group "When and where"
+  #@   row 3
+  #@   col 2
   has endTime: one string
+
+  # Room or video link.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Location"
+  #@ glossary:
+  #@   label "Location"
+  #@ form:
+  #@   placeholder "Room 4B or a video link"
+  #@   group "When and where"
+  #@   row 4
   has location: optional string
+
+  # One invitation per invitee.
   # invitations is repeatable, one per invitee.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Invitation"
+  #@ glossary:
+  #@   label "Invitation"
+  #@ form:
+  #@   label "Invitees"
+  #@   help "Add one invitation per person."
+  #@   group "People"
+  #@   row 5
   has invitations: some Invitation
+
+  # What the meeting will cover.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Agenda"
+  #@ glossary:
+  #@   label "Agenda"
+  #@   definition "The topics the meeting is planned to cover."
+  #@ form:
+  #@   widget textarea
+  #@   help "Retros without an agenda get flagged for follow-up."
+  #@   group "Content"
+  #@   row 6
   has agenda: optional string
+
+  # What was said and decided.
+  #@ form:
+  #@   widget textarea
+  #@   group "Content"
+  #@   row 7
   has notes: optional string
 
+# Derived: a retro with no agenda (see flag_missing_agenda).
+#@ sparnatural
+#@ glossary:
+#@   label "Needs follow-up"
+#@   definition "A retro meeting with no agenda recorded, which must be followed up before it is closed; set by a rule."
 concept NeedsFollowUp
 
 fact priya a Person

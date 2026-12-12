@@ -16,17 +16,17 @@ it expired and once after.
 
 | Feature | Where | Compiles to |
 |---|---|---|
-| Dimension-typed fields (`mass`, `volume`, `density`) | pharmacy.dlf:42, 80 | `sh:node [ sh:sparql … dq:dimension "M1" ]`; S008 on a wrong unit in a fact |
-| `mg/mL` concentration (`density`) | pharmacy.dlf:272 | `"5"^^<https://dolfin.dev/unit/mg.mL-1>` |
-| Unit conversion in a fact | pharmacy.dlf:451, 606 (`quantity(0.25 L as mL)`) | `"250"^^<…/unit/mL>` |
-| Cross-unit comparison (1500 mg > 1 g) | pharmacy.dlf:122, 507 | N3 rule with `dq:lessThan` |
-| `one` cardinality | pharmacy.dlf:78 (`prescriber`) | `sh:minCount 1 ; sh:maxCount 1` |
-| Field bounds | pharmacy.dlf:73, 81 | `sh:minInclusive` / `sh:maxInclusive` |
-| Derived field from `now()` | pharmacy.dlf:41 | `sh:SPARQLFunction` (SHACL), `dt:years` (retox) |
-| `equivalent to` + condition | pharmacy.dlf:48 (`PediatricPatient`) | `sh:SPARQLRule` + `sh:sparql` |
-| `check` with `$`-variables | pharmacy.dlf:92, 108 | `sh:sparql` (`SafePrescription: condition not met`) |
-| Closed set with fixed keys | pharmacy.dlf:8 (`Ward`) | `Ward_PEDIATRICS` individuals with `code "PED"` |
-| Rules, including `none` | pharmacy.dlf:122, 130, 138 | N3 rules (`log:notIncludes` for `none`) |
+| Dimension-typed fields (`mass`, `volume`, `density`) | pharmacy.dlf:169, 445 | `sh:node [ sh:sparql … dq:dimension "M1" ]`; S008 on a wrong unit in a fact |
+| `mg/mL` concentration (`density`) | pharmacy.dlf:784 | `"5"^^<https://dolfin.dev/unit/mg.mL-1>` |
+| Unit conversion in a fact | pharmacy.dlf:963, 1118 (`quantity(0.25 L as mL)`) | `"250"^^<…/unit/mL>` |
+| Cross-unit comparison (1500 mg > 1 g) | pharmacy.dlf:634, 1019 | N3 rule with `dq:lessThan` |
+| `one` cardinality | pharmacy.dlf:419 (`prescriber`) | `sh:minCount 1 ; sh:maxCount 1` |
+| Field bounds | pharmacy.dlf:369, 460 | `sh:minInclusive` / `sh:maxInclusive` |
+| Derived field from `now()` | pharmacy.dlf:151 | `sh:SPARQLFunction` (SHACL), `dt:years` (retox) |
+| `equivalent to` + condition | pharmacy.dlf:192 (`PediatricPatient`) | `sh:SPARQLRule` + `sh:sparql` |
+| `check` with `$`-variables | pharmacy.dlf:520, 604 | `sh:sparql` (`SafePrescription: condition not met`) |
+| Closed set with fixed keys | pharmacy.dlf:14 (`Ward`) | `Ward_PEDIATRICS` individuals with `code "PED"` |
+| Rules, including `none` | pharmacy.dlf:634, 642, 650 | N3 rules (`log:notIncludes` for `none`) |
 | Query with filters + `order` | queries.dlf:1 | `FILTER`, `ORDER BY` |
 | `group by` + `count distinct` / `sum` | queries.dlf:13, 40 | `GROUP BY`, `COUNT(DISTINCT …)`, `SUM` |
 | Query on inferred classes | queries.dlf:23, 61, 66, 72 | plain `SELECT` over the materialized data |
@@ -35,6 +35,15 @@ it expired and once after.
 The checks live on `SafePrescription` and `SafeDispensing`, which are sub-concepts. The facts are
 the ward's record, mistakes included, and the rules flag those mistakes. Data that is submitted for
 dispensing asserts the safe concept, so its violations are reported under that concept's name.
+
+## Annotations
+
+The model carries `#@` annotations for the Agrafe tools. Pangloss shows a glossary entry (label,
+synonyms, definition) for every concept and field. Eqlat lets you start a query from patients,
+drugs, batches, prescriptions, dispensings or the three inferred alerts. Formol gives a data-entry
+form for physicians, patients (birth date and weight visible to viewers, editable by editors only),
+drugs, batches, prescriptions and dispensings, with grouped fields and defaults (oral route,
+once a day).
 
 ## Commands
 

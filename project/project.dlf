@@ -1,4 +1,8 @@
 # Lifecycle stage of a task.
+#@ sparnatural
+#@ glossary:
+#@   label "Task status"
+#@   definition "The lifecycle stage of a task: to do, in progress, blocked or done."
 concept TaskStatus:
   has key code: string
 
@@ -9,6 +13,11 @@ concept TaskStatus:
     DONE [code "done"]
 
 # How urgently a task needs attention.
+#@ sparnatural
+#@ glossary:
+#@   label "Priority"
+#@   alt_label "Urgency"
+#@   definition "How urgently a task needs attention, from low to critical."
 concept Priority:
   one of:
     Low
@@ -18,32 +27,231 @@ concept Priority:
 
 # Local stand-in for the identity record. Once dolfin supports import,
 # this would be `import person.Person` instead of a local declaration.
+#@ sparnatural
+#@ glossary:
+#@   label "Person"
+#@   alt_label "Team member"
+#@   definition "A person who can own projects and be assigned tasks, identified by their email address."
+#@ form:
+#@   title "Add a person"
+#@   display lastName
 concept Person:
+  # Unique, stable identifier of the person.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Email"
+  #@ glossary:
+  #@   label "Email"
+  #@   definition "The person's email address; it identifies them."
+  #@ form:
+  #@   label "Email address"
+  #@   widget email
+  #@   placeholder "jane@example.com"
+  #@   row 1
   has key email: string
+
+  #@ sparnatural:
+  #@   widget text
+  #@   label "First name"
+  #@ glossary:
+  #@   label "First name"
+  #@ form:
+  #@   placeholder "Jane"
+  #@   row 2
+  #@   col 1
   has firstName: one string
+
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Last name"
+  #@ glossary:
+  #@   label "Last name"
+  #@ form:
+  #@   placeholder "Doe"
+  #@   row 2
+  #@   col 2
   has lastName: one string
 
 # A body of work owned by an organisation, made up of tasks.
+#@ sparnatural
+#@ glossary:
+#@   label "Project"
+#@   definition "A body of work with an owner and an optional deadline, broken down into tasks."
+#@ form:
+#@   title "Create a project"
+#@   display name
 concept Project:
+  # Unique name of the project.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Name"
+  #@ glossary:
+  #@   label "Project name"
+  #@ form:
+  #@   label "Project name"
+  #@   placeholder "Platform Redesign"
+  #@   row 1
+  #@   col 1
   has key name: string
+
+  # The person accountable for the project.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Owner"
+  #@ glossary:
+  #@   label "Owner"
+  #@   definition "The person accountable for delivering the project."
+  #@ form:
+  #@   label "Owner"
+  #@   row 1
+  #@   col 2
   has owner: one Person
+
+  # What the project is about.
+  #@ form:
+  #@   widget textarea
+  #@   placeholder "What this project sets out to achieve"
+  #@   row 2
   has description: optional string
+
   # deadline is a plain string here — swap for a proper date type once one is imported.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Deadline"
+  #@ glossary:
+  #@   label "Deadline"
+  #@   definition "The date by which the project should be finished, written as YYYY-MM-DD."
+  #@ form:
+  #@   placeholder "2026-09-30"
+  #@   help "Date in YYYY-MM-DD format."
+  #@   row 3
+  #@   col 1
   has deadline: optional string
+
+  # Whether work on the project is currently under way.
+  #@ glossary:
+  #@   label "Active"
+  #@   definition "True while work on the project is under way."
+  #@ form:
+  #@   label "Active project"
+  #@   default true
+  #@   row 3
+  #@   col 2
   has active: one boolean
 
 # A unit of work belonging to a project, optionally assigned to a person.
+#@ sparnatural
+#@ glossary:
+#@   label "Task"
+#@   alt_label "Work item"
+#@   definition "A unit of work within a project, with a status, a priority and optionally an assignee."
+#@ form:
+#@   title "Create a task"
+#@   display title
 concept Task:
+  # Short summary of the work to do; identifies the task.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Title"
+  #@ glossary:
+  #@   label "Task title"
+  #@ form:
+  #@   placeholder "Fix login race condition"
+  #@   row 1
   has key title: string
+
+  # The project this task belongs to.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Project"
+  #@ glossary:
+  #@   label "Project"
+  #@   definition "The project this task contributes to."
+  #@ form:
+  #@   row 2
+  #@   col 1
   has project: one Project
+
+  # Current lifecycle stage of the task.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Status"
+  #@ glossary:
+  #@   label "Status"
+  #@ form:
+  #@   widget select
+  #@   default TODO
+  #@   group "Tracking"
+  #@   row 3
+  #@   col 1
   has status: one TaskStatus
+
+  # How urgent the task is.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Priority"
+  #@ glossary:
+  #@   label "Priority"
+  #@ form:
+  #@   widget select
+  #@   default Medium
+  #@   group "Tracking"
+  #@   row 3
+  #@   col 2
   has priority: one Priority
+
+  # The person currently responsible for doing the work, if any.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Assignee"
+  #@ glossary:
+  #@   label "Assignee"
+  #@   definition "The person currently responsible for doing the task."
+  #@ form:
+  #@   help "Leave empty if nobody has picked it up yet."
+  #@   group "Tracking"
+  #@   row 4
+  #@   col 1
   has assignee: optional Person
+
   # blockedBy is repeatable because a task can wait on several others before it can start.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Blocked by"
+  #@ glossary:
+  #@   label "Blocked by"
+  #@   definition "Other tasks that must be finished before this one can start."
+  #@ form:
+  #@   help "Tasks that must be done before this one can start."
+  #@   group "Tracking"
+  #@   row 5
   has blockedBy: optional Task
+
+  # When the task should be finished, as YYYY-MM-DD.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Due date"
+  #@ glossary:
+  #@   label "Due date"
+  #@ form:
+  #@   placeholder "2026-07-15"
+  #@   help "Date in YYYY-MM-DD format."
+  #@   group "Tracking"
+  #@   row 4
+  #@   col 2
   has dueDate: optional string
 
+# A task past its due date that is not done yet.
+#@ glossary:
+#@   label "Overdue task"
+#@   definition "A task whose due date has passed while it is still not done."
 concept OverdueTask
+
+# A critical task nobody is assigned to; set by the flag_unassigned_critical rule.
+#@ sparnatural
+#@ glossary:
+#@   label "Unassigned critical task"
+#@   definition "A critical-priority task that has no assignee yet and needs triage."
 concept UnassignedCriticalTask
 
 fact priya a Person

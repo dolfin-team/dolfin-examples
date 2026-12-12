@@ -17,6 +17,12 @@ A small model of a library: books, authors, members and the loans that connect t
 - Read `flag_classic`. `hobbit` (1937) becomes a `ClassicBook` automatically.
 - Run `overdue_loans`. It returns nothing, because `hobbitLoan` is `ACTIVE`. Change its status to `OVERDUE` and run it again.
 
+## Annotations
+
+- **Glossary** (Pangloss): every concept and its main properties have a label and a one-sentence definition.
+- **Query builder** (eqlat): start a query from Book, Author, Member and Loan, or from a derived tag, and filter on their annotated properties.
+- **Forms** (Formol): data-entry forms for cataloguing a book, registering a member and checking out a book.
+
 ## Learn more
 
 - `one of:` enumerations (`LoanStatus`)

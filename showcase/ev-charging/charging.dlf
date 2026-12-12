@@ -11,20 +11,88 @@
 
 prefix <https://www.dolfin.fr/showcase/ev-charging/charging#> as ev
 
+# The company that runs a charging station.
+#@ sparnatural
+#@ glossary:
+#@   label "Operator"
+#@   alt_label "Charge point operator"
+#@   alt_label "CPO"
+#@   definition "The company that runs a public charging station (opérateur in the IRVE dataset)."
 concept Operator:
+  # Operator name, as given in the IRVE dataset.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Name"
+  #@ glossary:
+  #@   label "Operator name"
   has key name: string
 
+# A French commune (municipality) of the Rhône department.
+#@ sparnatural
+#@ glossary:
+#@   label "Commune"
+#@   alt_label "Municipality"
+#@   alt_label "Town"
+#@   definition "A French municipality, identified by its INSEE code."
 concept Commune:
+  # Official five-digit INSEE code, e.g. 69123 for Lyon.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "INSEE code"
+  #@ glossary:
+  #@   label "INSEE code"
+  #@   definition "The official five-digit code of the commune, assigned by INSEE."
   has key inseeCode: string
+
+  # Official name of the commune.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Name"
+  #@ glossary:
+  #@   label "Commune name"
   has name: one string
+
+  # Postal code(s) of the commune; a commune can have several.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Postal code"
+  #@ glossary:
+  #@   label "Postal code"
+  #@   definition "A postal code used in the commune; a commune can have more than one."
   has postalCode: string
 
 # Lyon's nine districts have INSEE codes of their own (69381-69389), which
 # operators often give instead of Lyon's (69123).
+#@ sparnatural
+#@ glossary:
+#@   label "Municipal district"
+#@   alt_label "Arrondissement"
+#@   definition "One of Lyon's nine arrondissements, which has an INSEE code of its own."
 concept MunicipalDistrict:
+  # INSEE code of the district, 69381 to 69389.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "District code"
+  #@ glossary:
+  #@   label "District code"
+  #@   definition "The INSEE code of the district, from 69381 to 69389."
   has key code: string
+
+  # The commune the district belongs to (Lyon).
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Part of"
+  #@ glossary:
+  #@   label "Part of"
+  #@   definition "The commune the district belongs to."
   has partOf: one Commune
 
+# Where a station is installed: on the street, in a car park, or in a fast-charging hub.
+#@ sparnatural
+#@ glossary:
+#@   label "Site type"
+#@   alt_label "Implantation"
+#@   definition "The kind of place a station is installed in: on the street, a public or private car park, or a dedicated fast-charging hub."
 concept SiteType:
   one of:
     OnStreet
@@ -33,6 +101,12 @@ concept SiteType:
     CustomerCarPark
     FastChargingHub
 
+# A socket or plug standard offered by a charge point.
+#@ sparnatural
+#@ glossary:
+#@   label "Connector"
+#@   alt_label "Plug type"
+#@   definition "A plug standard a charge point offers, such as Type 2, CCS Combo, CHAdeMO or a domestic E/F socket."
 concept Connector:
   one of:
     Type2
@@ -41,31 +115,156 @@ concept Connector:
     DomesticEF
     OtherConnector
 
+# One charge point: a spot where one vehicle can charge at a time.
+#@ sparnatural
+#@ glossary:
+#@   label "Charge point"
+#@   alt_label "Point de charge"
+#@   alt_label "PDC"
+#@   definition "A single charging spot of a station, where one vehicle can charge at a time."
 concept ChargePoint:
+  # National charge point identifier (id_pdc_itinerance).
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Charge point ID"
+  #@ glossary:
+  #@   label "Charge point ID"
+  #@   definition "The national roaming identifier of the charge point (id_pdc_itinerance)."
   has key pointId: string
+
+  # Nominal power, in kW.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Power (kW)"
+  #@ glossary:
+  #@   label "Power"
+  #@   alt_label "Nominal power"
+  #@   definition "The nominal charging power of the point, in kilowatts."
   has power: one power
+
+  # Plug standards available on the point.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Connectors"
+  #@ glossary:
+  #@   label "Connectors"
+  #@   definition "The plug standards available on the charge point."
   has connectors: Connector
 
+# A public charging site: one or more charge points at one location.
+#@ sparnatural
+#@ glossary:
+#@   label "Charging station"
+#@   alt_label "Station"
+#@   definition "A public charging site at one address, run by one operator and grouping one or more charge points."
 concept Station:
+  # National station identifier (id_station_itinerance).
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Station ID"
+  #@ glossary:
+  #@   label "Station ID"
+  #@   definition "The national roaming identifier of the station (id_station_itinerance)."
   has key stationId: string
+
+  # Station name, as given by the operator.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Name"
+  #@ glossary:
+  #@   label "Station name"
   has name: one string
+
+  # Company running the station.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Operator"
+  #@ glossary:
+  #@   label "Operator"
+  #@   definition "The company that runs the station."
   has operator: one Operator
 
   # As the operator wrote it: an INSEE code, a Lyon district code or a postal code
+  #@ glossary:
+  #@   label "Commune code (raw)"
+  #@   definition "The location code as the operator wrote it: an INSEE code, a Lyon district code or a postal code."
   has communeCode: one string
 
   # The dataset's own consolidated commune name, when it could verify the code
+  #@ glossary:
+  #@   label "Commune name (raw)"
+  #@   definition "The commune name consolidated by the dataset, present only when it could verify the code."
   has communeName: optional string
 
   # Derived by the commune_by_* rules below
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Commune"
+  #@ glossary:
+  #@   label "Commune"
+  #@   definition "The commune where the station is located, worked out by the commune_by_* rules."
   has commune: optional Commune
+
+  # Street address of the station.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Address"
+  #@ glossary:
+  #@   label "Address"
   has address: optional string
+
+  # Kind of site the station is installed in.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Site type"
+  #@ glossary:
+  #@   label "Site type"
   has siteType: optional SiteType
+
+  # WGS84 latitude, in decimal degrees.
+  #@ glossary:
+  #@   label "Latitude"
   has latitude: optional float
+
+  # WGS84 longitude, in decimal degrees.
+  #@ glossary:
+  #@   label "Longitude"
   has longitude: optional float
+
+  # True when the station is open 24 hours a day, 7 days a week.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Open 24/7"
+  #@ glossary:
+  #@   label "Open 24/7"
+  #@   definition "Whether the station is open around the clock, every day."
   has openAllHours: one boolean
+
+  # True when charging is free of charge.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Free to use"
+  #@ glossary:
+  #@   label "Free to use"
+  #@   definition "Whether charging at the station is free."
   has freeToUse: one boolean
+
+  # Date the station was put into service.
+  #@ sparnatural:
+  #@   widget date_range
+  #@   label "Commissioned on"
+  #@ glossary:
+  #@   label "Commissioning date"
+  #@   definition "The date the station was put into service."
   has commissionedOn: optional date
+
+  # The charge points of the station.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Charge points"
+  #@ glossary:
+  #@   label "Charge points"
+  #@   definition "The charge points that make up the station."
   has chargePoints: some ChargePoint
 
 mapping from <package://communes-69.json> as JSONPath

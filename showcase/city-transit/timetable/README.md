@@ -20,6 +20,11 @@ The operations side of Réseau Lumière, a fictional transit network. It reads s
 
 Other queries: `lines_at_stop`, `first_departures`, `capacity_per_line`. Expected results are in `queries/expected/`.
 
+## Annotations
+
+`timetable.dlf` carries `#@` annotations for the Agrafe tools. Pangloss shows a glossary entry for every concept and field. Eqlat lets you start a query from a service journey, passing time, vehicle type or disruption, or from an inferred class such as `DisruptedJourney` or `Interchange`. Formol gives a "Report a disruption" form. Journeys come from the XML export, so they have no form.
+
+
 ## Learn more
 
 - Importing another package at a pinned version and using its names as `net:Stop`.

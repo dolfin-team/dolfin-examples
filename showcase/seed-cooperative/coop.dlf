@@ -5,7 +5,19 @@
 
 # The crops the cooperative keeps: a closed set, each member with its fixed
 # Latin name.
+#@ sparnatural
+#@ glossary:
+#@   label "Species"
+#@   alt_label "Crop"
+#@   definition "One of the seven crops the cooperative keeps, identified by its Latin name."
 concept Species:
+  # Botanical name, e.g. Solanum lycopersicum.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Latin name"
+  #@ glossary:
+  #@   label "Latin name"
+  #@   definition "The botanical name of the species, such as Solanum lycopersicum for tomato."
   has key latin_name: string
 
   one of:
@@ -19,43 +31,282 @@ concept Species:
 
 # A variety is its species and its name: two records with the same pair are
 # the same variety (owl:sameAs), whatever code a farm filed it under.
+#@ sparnatural
+#@ glossary:
+#@   label "Variety"
+#@   alt_label "Heirloom variety"
+#@   alt_label "Cultivar"
+#@   definition "A named heirloom variety of one species, kept alive by the cooperative's farms."
+#@   scope_note "Two records with the same species and name are the same variety, whatever catalogue code they were filed under."
+#@ form:
+#@   title "Add a variety"
+#@   display name
 concept Variety:
   key:
+    # The crop it belongs to.
+    #@ sparnatural:
+    #@   widget list
+    #@   label "Species"
+    #@ glossary:
+    #@   label "Species"
+    #@   definition "The crop the variety belongs to."
+    #@ form:
+    #@   label "Species"
+    #@   widget select
+    #@   row 1
+    #@   col 1
     has species: Species
+    # The name of the farm or variety (one property for both).
+    #@ sparnatural:
+    #@   widget text
+    #@   label "Variety name"
+    #@ glossary:
+    #@   label "Name"
+    #@   definition "The name a farm or a variety goes by, such as Rose de Lautrec."
+    #@ form:
+    #@   label "Variety name"
+    #@   placeholder "Rose de Lautrec"
+    #@   row 1
+    #@   col 2
     has name: string
 
   # The catalogue codes it was filed under: two once the duplicates merge.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Catalogue code"
+  #@ glossary:
+  #@   label "Catalogue code"
+  #@   definition "A code the variety is filed under in the cooperative's catalogue; a merged duplicate has two."
+  #@ form:
+  #@   label "Catalogue code"
+  #@   placeholder "TOM-CRIMEE"
+  #@   row 2
+  #@   col 1
   has code: set of string
+  # Where the variety comes from.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Region of origin"
+  #@ glossary:
+  #@   label "Region of origin"
+  #@   definition "The region the variety comes from."
+  #@ form:
+  #@   label "Region of origin"
+  #@   placeholder "Drôme"
+  #@   row 2
+  #@   col 2
   has origin_region: optional string
+  # Free keywords, e.g. drought-hardy.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Tag"
+  #@ glossary:
+  #@   label "Tag"
+  #@   definition "A free keyword describing the variety."
+  #@ form:
+  #@   label "Tags"
+  #@   help "Free keywords, one per value."
+  #@   row 3
+  #@   col 1
   has tags: set of string
+  # Days from sowing to harvest.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Days to maturity"
+  #@ glossary:
+  #@   label "Days to maturity"
+  #@   definition "The number of days from sowing to harvest."
+  #@ form:
+  #@   label "Days to maturity"
+  #@   placeholder "75"
+  #@   help "From sowing to harvest, between 20 and 365."
+  #@   row 3
+  #@   col 2
   has days_to_maturity: optional int [ >= 20, <= 365 ]
 
 # The unit a counted lot is in, as a member: a query cannot select lots by
 # the unit of their `counted` literal (rust/BUGS.md, seed-cooperative D).
+#@ sparnatural
+#@ glossary:
+#@   label "Count unit"
+#@   definition "How a lot that is not weighed is counted: in packets, bulbs or tubers."
 concept CountUnit:
   one of:
     PACKET
     BULB
     TUBER
 
+# A member farm of the cooperative.
+#@ sparnatural
+#@ glossary:
+#@   label "Farm"
+#@   alt_label "Member"
+#@   definition "A small farm that is a member of the cooperative, identified by its SIRET number."
+#@ form:
+#@   title "Register a member farm"
+#@   display name
 concept Farm:
+  # French business register number, 14 digits.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "SIRET"
+  #@ glossary:
+  #@   label "SIRET number"
+  #@   definition "The 14-digit number of the farm in the French business register."
+  #@ form:
+  #@   label "SIRET number"
+  #@   placeholder "12345678900012"
+  #@   help "The 14-digit number from the French business register."
+  #@   row 1
   has key siret: string
+
+  # The name of the farm or variety (one property for both).
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Farm name"
+  #@ glossary:
+  #@   label "Name"
+  #@   definition "The name a farm or a variety goes by, such as Rose de Lautrec."
+  #@ form:
+  #@   label "Farm name"
+  #@   placeholder "La Ferme des Écouges"
+  #@   row 2
+  #@   col 1
   has name: one string
+
+  # The commune the farm is in.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Commune"
+  #@ glossary:
+  #@   label "Commune"
+  #@   definition "The municipality the farm is in."
+  #@ form:
+  #@   label "Commune"
+  #@   placeholder "Villard-de-Lans"
+  #@   row 2
+  #@   col 2
   has commune: one string
+
+  # When it joined the cooperative.
+  #@ sparnatural:
+  #@   widget date_range
+  #@   label "Joined on"
+  #@ glossary:
+  #@   label "Joined on"
+  #@   definition "The date the farm joined the cooperative."
+  #@ form:
+  #@   label "Joined on"
+  #@   row 3
   has joined: one date
 
+# One farm's stock of one variety from one harvest.
+#@ sparnatural
+#@ glossary:
+#@   label "Seed lot"
+#@   alt_label "Lot"
+#@   definition "One farm's stock of seed of one variety from one harvest, weighed or counted."
+#@ form:
+#@   title "Deposit a seed lot"
+#@   display lot_id
 concept Lot:
+  # Register number of the lot, e.g. GV-2024-003.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Lot number"
+  #@ glossary:
+  #@   label "Lot number"
+  #@   definition "The number of the lot in the cooperative's register, such as GV-2024-003."
+  #@ form:
+  #@   label "Lot number"
+  #@   placeholder "GV-2026-001"
+  #@   row 1
   has key lot_id: string
+  # The variety the seed is of.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Variety"
+  #@ glossary:
+  #@   label "Variety"
+  #@   definition "The variety the seed of the lot is of."
+  #@ form:
+  #@   label "Variety"
+  #@   row 2
+  #@   col 1
   has variety: one Variety
+  # The farm that keeps the lot.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Held by"
+  #@ glossary:
+  #@   label "Holder"
+  #@   definition "The farm that keeps the lot."
+  #@ form:
+  #@   label "Held by"
+  #@   row 2
+  #@   col 2
   has holder: one Farm
+  # Year the seed was harvested.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Harvest year"
+  #@ glossary:
+  #@   label "Harvest year"
+  #@   definition "The year the seed of the lot was harvested."
+  #@ form:
+  #@   label "Harvest year"
+  #@   placeholder "2026"
+  #@   group "Seed"
+  #@   row 3
+  #@   col 1
   has harvest_year: one int [ >= 1990 ]
+  # Share of seeds that sprout in a test, from 0 to 1.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Germination rate"
+  #@ glossary:
+  #@   label "Germination rate"
+  #@   definition "The share of the lot's seeds that sprout in a germination test, from 0 to 1."
+  #@ form:
+  #@   label "Germination rate"
+  #@   placeholder "0.85"
+  #@   help "Share of seeds that sprouted in the last test, from 0 to 1 (0.85 is 85 %)."
+  #@   group "Seed"
+  #@   row 3
+  #@   col 2
   has germination_rate: optional float [ >= 0, <= 1 ]
 
   # Weighed lots: a dimension-typed field, so a lot given in metres is an
   # error in a fact and a SHACL violation in data.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Mass"
+  #@ glossary:
+  #@   label "Mass"
+  #@   definition "The weight of a weighed lot, for grain and beans."
+  #@ form:
+  #@   label "Mass"
+  #@   placeholder "800 g"
+  #@   help "For grain and beans only. Leave empty for a counted lot."
+  #@   group "Amount"
+  #@   row 4
+  #@   col 1
   has mass: optional mass
 
   # Set for counted lots, from the register's `unit` column.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Counted in"
+  #@ glossary:
+  #@   label "Counted in"
+  #@   definition "The unit a counted lot is in: packets, bulbs or tubers."
+  #@ form:
+  #@   label "Counted in"
+  #@   widget select
+  #@   help "For packets, bulbs or tubers. Leave empty for a weighed lot."
+  #@   group "Amount"
+  #@   row 4
+  #@   col 2
   has counted_in: optional CountUnit
 
   # Not in the future. A literal year: `now()` is a date_time, and neither
@@ -66,13 +317,84 @@ concept Lot:
 # Counted lots, in packet, bulb or tuber. A property, not a `has`: no field
 # type accepts a nominal quantity (rust/BUGS.md, seed-cooperative A), so this
 # has an OWL range and no SHACL shape.
+#@ glossary:
+#@   label "Count"
+#@   definition "How many packets, bulbs or tubers a counted lot holds."
 property counted: Lot -> float
 
+# A swap of one lot from one member farm to another.
+#@ sparnatural
+#@ glossary:
+#@   label "Exchange"
+#@   alt_label "Swap"
+#@   definition "The passing of one seed lot from one member farm to another, as a gift or for graines."
+#@ form:
+#@   title "Record an exchange"
+#@   display exchange_id
 concept Exchange:
+  # Number of the exchange in the book.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Exchange number"
+  #@ glossary:
+  #@   label "Exchange number"
+  #@   definition "The number of the exchange in the cooperative's exchange book."
+  #@ form:
+  #@   label "Exchange number"
+  #@   placeholder "E031"
+  #@   row 1
+  #@   col 1
   has key exchange_id: string
+  # The farm that gives the lot.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "From farm"
+  #@ glossary:
+  #@   label "From"
+  #@   alt_label "Giver"
+  #@   definition "The farm that gives the lot."
+  #@ form:
+  #@   label "From farm"
+  #@   row 2
+  #@   col 1
   has from: one Farm
+  # The farm that receives it.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "To farm"
+  #@ glossary:
+  #@   label "To"
+  #@   alt_label "Receiver"
+  #@   definition "The farm that receives the lot."
+  #@ form:
+  #@   label "To farm"
+  #@   help "Must be a different farm from the giver."
+  #@   row 2
+  #@   col 2
   has to: one Farm
+  # The lot exchanged.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Lot"
+  #@ glossary:
+  #@   label "Lot exchanged"
+  #@   definition "The seed lot that changes hands."
+  #@ form:
+  #@   label "Lot"
+  #@   row 3
+  #@   col 1
   has lot: one Lot
+  # The day of the exchange.
+  #@ sparnatural:
+  #@   widget date_range
+  #@   label "Exchanged on"
+  #@ glossary:
+  #@   label "Exchanged on"
+  #@   definition "The day the lot changed hands."
+  #@ form:
+  #@   label "Exchanged on"
+  #@   row 1
+  #@   col 2
   has exchanged_on: one date
 
   # A farm does not swap with itself.
@@ -80,15 +402,32 @@ concept Exchange:
     [ $ from ?f, to [ != ?f ] ]
 
 # In graines; no price is a gift. A property for the same reason as `counted`.
+#@ glossary:
+#@   label "Price"
+#@   definition "What the receiving farm pays for the lot, in graines (1 graine = 0.50 EUR); an exchange with no price is a gift."
 property price: Exchange -> float
 
 # Inferred by the rules below. RareVariety is not `sub Variety`: the key's
 # owl:sameAs rule would then depend on rare_variety's `none`, and retox
 # refuses to stratify that (rust/BUGS.md, high-school showcase).
+#@ sparnatural
+#@ glossary:
+#@   label "Rare variety"
+#@   definition "A variety held by one farm only: if that farm stops, the variety is lost."
 concept RareVariety
 
+# A lot of a rare variety that germinates poorly (rule seed_bank_candidate).
+#@ sparnatural
+#@ glossary:
+#@   label "Urgent regeneration"
+#@   definition "A lot of a rare variety whose germination rate is under 0.6: it must be regrown first."
 concept UrgentRegeneration
 
+# A farm that gave or received a lot in the last twelve months.
+#@ sparnatural
+#@ glossary:
+#@   label "Active member"
+#@   definition "A member farm that gave or received a lot in the twelve months before 15 June 2026."
 concept ActiveMember
 
 # Held by one farm only: no lot of the variety is held by another farm.

@@ -1,4 +1,9 @@
 # Dietary properties a recipe can be tagged with.
+#@ sparnatural
+#@ glossary:
+#@   label "Dietary tag"
+#@   alt_label "Diet"
+#@   definition "A dietary property of a recipe, such as vegan or gluten-free."
 concept DietaryTag:
   one of:
     Vegan
@@ -7,8 +12,38 @@ concept DietaryTag:
     DairyFree
 
 # A raw ingredient that can appear in any number of recipes.
+#@ sparnatural
+#@ glossary:
+#@   label "Ingredient"
+#@   definition "A raw food item, such as flour or milk, that recipes call for."
+#@ form:
+#@   title "Add an ingredient"
+#@   display name
 concept Ingredient:
+  # Common name of the ingredient; identifies it.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Name"
+  #@ glossary:
+  #@   label "Ingredient name"
+  #@ form:
+  #@   placeholder "All-purpose flour"
+  #@   row 1
+  #@   col 1
   has key name: string
+
+  # Energy content, in kilocalories per gram.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Calories per gram"
+  #@ glossary:
+  #@   label "Calories per gram"
+  #@   definition "Energy content of the ingredient, in kilocalories per gram."
+  #@ form:
+  #@   label "Calories per gram (kcal/g)"
+  #@   placeholder "3.6"
+  #@   row 1
+  #@   col 2
   has caloriesPerGram: optional float
 
 # One line of a recipe: an ingredient plus the amount needed.
@@ -17,24 +52,151 @@ concept Ingredient:
 # dimension-typed so `quantity(500 g)` and `quantity(2 cups)` are both
 # checked against the right physical dimension, and `quantity(500 mL)`
 # assigned to massAmount would be a compile-time dimension-mismatch error.
+#@ sparnatural
+#@ glossary:
+#@   label "Recipe ingredient"
+#@   alt_label "Ingredient line"
+#@   definition "One line of a recipe: an ingredient together with the amount the recipe needs."
+#@   scope_note "The amount is given either by mass or by volume, never both."
+#@ form:
+#@   title "Add an ingredient line"
+#@   display ingredient
 concept RecipeIngredient:
+  # The ingredient this line calls for.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Ingredient"
+  #@ glossary:
+  #@   label "Ingredient"
+  #@ form:
+  #@   row 1
   has ingredient: one Ingredient
+
+  # Amount by weight, e.g. quantity(250 g).
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Amount (mass)"
+  #@ glossary:
+  #@   label "Amount by mass"
+  #@   definition "How much of the ingredient is needed, measured by weight."
+  #@ form:
+  #@   label "Amount by mass"
+  #@   help "For ingredients measured by weight, such as flour. Fill this or the volume, not both."
+  #@   row 2
+  #@   col 1
   has massAmount: optional mass
+
+  # Amount by volume, e.g. quantity(300 mL).
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Amount (volume)"
+  #@ glossary:
+  #@   label "Amount by volume"
+  #@   definition "How much of the ingredient is needed, measured by volume."
+  #@ form:
+  #@   label "Amount by volume"
+  #@   help "For ingredients measured by volume, such as milk. Fill this or the mass, not both."
+  #@   row 2
+  #@   col 2
   has volumeAmount: optional volume
+
+  # Free-text detail for this line, e.g. "2 large eggs, beaten".
+  #@ form:
+  #@   placeholder "2 large eggs, beaten"
+  #@   row 3
   has note: optional string
 
 # A dish: a set of measured ingredients plus method.
+#@ sparnatural
+#@ glossary:
+#@   label "Recipe"
+#@   alt_label "Dish"
+#@   definition "Instructions for preparing a dish, with its measured ingredients and number of servings."
+#@ form:
+#@   title "Add a recipe"
+#@   display title
 concept Recipe:
+  # Name of the dish; identifies the recipe.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Title"
+  #@ glossary:
+  #@   label "Recipe title"
+  #@ form:
+  #@   placeholder "Classic Pancakes"
+  #@   row 1
   has key title: string
+
+  # Number of people the recipe feeds.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Servings"
+  #@ glossary:
+  #@   label "Servings"
+  #@   definition "How many people the recipe feeds."
+  #@ form:
+  #@   default 4
+  #@   row 2
+  #@   col 1
   has servings: one int
+
   # prepTime uses dolfin's duration() smart literal, e.g. duration(25 min).
+  #@ form:
+  #@   label "Preparation time"
+  #@   placeholder "25 min"
+  #@   row 2
+  #@   col 2
   has prepTime: optional string
+
+  # Oven temperature, when the dish is baked.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Oven temperature"
+  #@ glossary:
+  #@   label "Oven temperature"
+  #@ form:
+  #@   help "Leave empty for dishes that are not baked."
+  #@   row 2
+  #@   col 3
   has ovenTemperature: optional temperature
+
   # ingredients is repeatable, one entry per RecipeIngredient line.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Ingredient line"
+  #@ glossary:
+  #@   label "Ingredients"
+  #@   definition "The measured ingredient lines that make up the recipe."
+  #@ form:
+  #@   group "Ingredients"
+  #@   row 3
   has ingredients: some RecipeIngredient
+
+  # Dietary properties the dish satisfies.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Dietary tag"
+  #@ glossary:
+  #@   label "Dietary tags"
+  #@ form:
+  #@   label "Dietary tags"
+  #@   row 4
   has dietaryTags: DietaryTag
+
+  # Step-by-step method.
+  #@ form:
+  #@   widget textarea
+  #@   placeholder "Whisk dry ingredients, fold in wet, cook on a hot griddle."
+  #@   group "Method"
+  #@   row 5
   has instructions: optional string
 
+# A recipe serving 8 or more; set by the flag_large_batch rule.
+#@ sparnatural
+#@ glossary:
+#@   label "Large-batch recipe"
+#@   alt_label "Batch cooking"
+#@   definition "A recipe that serves eight people or more."
 concept LargeBatchRecipe
 
 fact flour a Ingredient

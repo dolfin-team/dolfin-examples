@@ -16,6 +16,12 @@ A small bank-account model with two accounts, two transactions, and two flagging
 - Run the query `large_transactions`. It lists large transactions and their accounts. `rent` and `paycheck` should both show up.
 - Read `flag_overdrawn`. The `checking` account should be flagged because its `overdrawn` is `true`.
 
+## Annotations
+
+- **Glossary** (Pangloss): every concept and its main properties have a label and a one-sentence definition.
+- **Query builder** (eqlat): start a query from Account and Transaction, or from a derived tag, and filter on their annotated properties.
+- **Forms** (Formol): data-entry forms for opening an account and recording a transaction (the balance is visible to the owner only).
+
 ## Learn more
 
 - `one of:` enumerations (`AccountType`, `TransactionType`)

@@ -2,4 +2,4 @@ package project:
   dolfin_version "1"
   version "1.0.0"
   author "Dolfin Examples"
-  description "Standalone project/task tracking data model"
+  description "Project and task tracking: projects, prioritised tasks, assignees and blockers, with a rule that flags unassigned critical work"

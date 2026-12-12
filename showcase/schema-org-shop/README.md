@@ -16,6 +16,10 @@ The schema.org `Product`, `Offer` and `Organization` vocabulary written in Dolfi
 - Run query 3 to list refurbished or used offers.
 - Open `catalog.dlf` and read the `lamp` fact: its `schema.weight` is `quantity(1.2 kg)`. Change `kg` to `m` and the checker flags it (S008), because a length is not a mass.
 
+## Annotations
+
+`schema.dlf` carries `#@` annotations for the Agrafe tools. Pangloss shows a glossary entry for every type and property. Eqlat lets you start a query from products, offers, organizations, brands or ratings and filter by price, availability, condition or seller. Formol gives entry forms for products, offers, organizations and brands (offers default to new, in stock, in EUR).
+
 ## Learn more
 
 - Cardinalities: `one`, `optional`, `some` (for example `has offers: some Offer`).

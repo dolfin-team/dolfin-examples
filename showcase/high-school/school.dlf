@@ -9,12 +9,22 @@
 
 prefix <https://www.dolfin.fr/showcase/high-school/school#> as hs
 
+# The kind of room a lesson needs or a room offers.
+#@ sparnatural
+#@ glossary:
+#@   label "Room kind"
+#@   definition "The kind of a room: an ordinary classroom, a science lab or a gym."
 concept RoomKind:
   one of:
     Classroom
     Lab
     Gym
 
+# A school day of the weekly timetable.
+#@ sparnatural
+#@ glossary:
+#@   label "Day"
+#@   definition "A school day of the week, Monday to Friday."
 concept Day:
   one of:
     Monday
@@ -23,73 +33,367 @@ concept Day:
     Thursday
     Friday
 
+# A subject taught at the school, such as mathematics or physics-chemistry.
+#@ sparnatural
+#@ glossary:
+#@   label "Subject"
+#@   alt_label "Discipline"
+#@   definition "A school subject, with the kind of room it is taught in and whether it is taught in half groups."
+#@ form:
+#@   display name
 concept Subject:
+  # Short identifying code: a subject code (MATH), a room number (R101) or a group code (2B).
+  #@ glossary:
+  #@   label "Code"
+  #@   definition "The short code that identifies a subject, a room or a student group."
   has key code: string
+
+  # Full name of a subject, room or class.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Name"
+  #@ glossary:
+  #@   label "Name"
+  #@   definition "The full name of a subject, a room or a class."
   has name: one string
 
   # Taught to half a class at a time (lab work)
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Taught in half groups"
+  #@ glossary:
+  #@   label "Split"
+  #@   definition "True when the subject is taught to half a class at a time, as for lab work."
   has split: one boolean
+
+  # The kind of room the subject must be taught in.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Needs room kind"
+  #@ glossary:
+  #@   label "Required room kind"
+  #@   definition "The kind of room in which lessons of this subject must take place."
   has roomKind: one RoomKind
 
+# A member of the teaching staff.
+#@ sparnatural
+#@ glossary:
+#@   label "Teacher"
+#@   definition "A member of the teaching staff, qualified for one or more subjects."
 concept Teacher:
+  # The school's identifier for the teacher.
+  #@ glossary:
+  #@   label "Teacher ID"
   has key teacherId: string
+
+  #@ sparnatural:
+  #@   widget text
+  #@   label "First name"
+  #@ glossary:
+  #@   label "First name"
   has firstName: one string
+
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Last name"
+  #@ glossary:
+  #@   label "Last name"
   has lastName: one string
+
+  # The subjects the teacher is qualified to teach.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Teaches"
+  #@ glossary:
+  #@   label "Teaches"
+  #@   definition "A subject the teacher is qualified to teach."
   has teaches: some Subject
 
+# A room of the school where lessons take place.
+#@ sparnatural
+#@ glossary:
+#@   label "Room"
+#@   definition "A room of the school, of a given kind and capacity, where lessons take place."
 concept Room:
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Room code"
   has key code: string
+
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Name"
   has name: one string
+
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Kind"
+  #@ glossary:
+  #@   label "Room kind"
   has kind: one RoomKind
+
+  # How many students the room seats.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Capacity"
+  #@ glossary:
+  #@   label "Capacity"
+  #@   definition "The number of students the room seats."
   has capacity: one int
 
 # Who a lesson is given to: a whole class, or half of one.
+#@ sparnatural
+#@ glossary:
+#@   label "Student group"
+#@   definition "The audience of a lesson: either a whole class or one of its half groups."
 concept StudentGroup:
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Group code"
   has key code: string
 
+# A class of students who follow the same timetable for the year.
+#@ sparnatural
+#@ glossary:
+#@   label "Class"
+#@   alt_label "Form"
+#@   definition "A class of students who follow the same timetable for the whole year."
+#@ form:
+#@   display name
 concept SchoolClass:
   sub StudentGroup
+
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Class name"
   has name: one string
+
+  # The year of the lycée, e.g. Seconde.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Level"
+  #@ glossary:
+  #@   label "Level"
+  #@   definition "The year of the lycée the class belongs to."
   has level: one string
 
+# Half of a class, taught separately for lab subjects.
+#@ sparnatural
+#@ glossary:
+#@   label "Half group"
+#@   definition "Half of a class, taught on its own for subjects that are split, such as lab work."
+#@ form:
+#@   display code
 concept HalfGroup:
   sub StudentGroup
+
+  # The class this half group belongs to.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Half of class"
+  #@ glossary:
+  #@   label "Half of"
+  #@   definition "The class this group is one half of."
   has halfOf: one SchoolClass
 
+# A pupil of the lycée, in one class and one half group.
+#@ sparnatural
+#@ glossary:
+#@   label "Student"
+#@   alt_label "Pupil"
+#@   definition "A pupil of the lycée, enrolled in one class and one of its half groups."
+#@ form:
+#@   title "Enrol a student"
+#@   display lastName
 concept Student:
+  # The school's identifier for the student.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Student ID"
+  #@ glossary:
+  #@   label "Student ID"
+  #@ form:
+  #@   label "Student ID"
+  #@   placeholder "S001"
+  #@   row 1
   has key studentId: string
+
+  #@ sparnatural:
+  #@   widget text
+  #@   label "First name"
+  #@ glossary:
+  #@   label "First name"
+  #@ form:
+  #@   placeholder "Jeanne"
+  #@   row 2
+  #@   col 1
   has firstName: one string
+
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Last name"
+  #@ glossary:
+  #@   label "Last name"
+  #@ form:
+  #@   placeholder "Martin"
+  #@   row 2
+  #@   col 2
   has lastName: one string
+
+  #@ sparnatural:
+  #@   widget date_range
+  #@   label "Date of birth"
+  #@ glossary:
+  #@   label "Date of birth"
+  #@ form:
+  #@   label "Date of birth"
+  #@   see editor
+  #@   row 3
   has birthDate: one date
+
+  # The class the student belongs to for the year.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Class"
+  #@ glossary:
+  #@   label "In class"
+  #@   definition "The class the student belongs to for the year."
+  #@ form:
+  #@   label "Class"
+  #@   group "Enrolment"
+  #@   row 4
+  #@   col 1
   has inClass: one SchoolClass
+
+  # The half group the student is in for split subjects.
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Half group"
+  #@ glossary:
+  #@   label "In half group"
+  #@   definition "The half of their class the student attends for split subjects."
+  #@ form:
+  #@   label "Half group"
+  #@   help "The half of the class the student attends for lab subjects."
+  #@   group "Enrolment"
+  #@   row 4
+  #@   col 2
   has inGroup: one HalfGroup
 
 # A period of the weekly timetable.
+#@ sparnatural
+#@ glossary:
+#@   label "Timetable slot"
+#@   alt_label "Period"
+#@   definition "One period of the weekly timetable, given by a day and a period number."
 concept Slot:
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Day"
+  #@ glossary:
+  #@   label "Day"
   has key day: Day
+
+  # Period number within the day, starting at 1.
+  #@ sparnatural:
+  #@   widget number
+  #@   label "Period"
+  #@ glossary:
+  #@   label "Period"
+  #@   definition "The number of the period within the school day."
   has key period: int
 
+# One weekly lesson of the timetable: a subject taught by a teacher to a group, in a room, at a slot.
+#@ sparnatural
+#@ glossary:
+#@   label "Lesson"
+#@   alt_label "Timetable entry"
+#@   definition "A weekly lesson: a subject taught by a teacher to a class or half group, in a room, at a given slot."
 concept Lesson:
+  # Identifier of the timetable line, e.g. L001.
+  #@ sparnatural:
+  #@   widget text
+  #@   label "Lesson ID"
+  #@ glossary:
+  #@   label "Lesson ID"
   has key lessonId: string
+
+  # When the lesson takes place each week.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Slot"
+  #@ glossary:
+  #@   label "Slot"
   has slot: one Slot
+
+  # The class or half group the lesson is given to.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Given to"
+  #@ glossary:
+  #@   label "Audience"
+  #@   definition "The class or half group the lesson is given to."
   has audience: one StudentGroup
+
+  #@ sparnatural:
+  #@   widget list
+  #@   label "Subject"
+  #@ glossary:
+  #@   label "Subject"
   has subject: one Subject
+
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Teacher"
+  #@ glossary:
+  #@   label "Teacher"
   has teacher: one Teacher
+
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Room"
+  #@ glossary:
+  #@   label "Room"
   has room: one Room
 
+# A lesson held in a room that another lesson uses at the same slot.
 # Problems in the timetable, inferred by the rules below.
+#@ sparnatural
+#@ glossary:
+#@   label "Room clash"
+#@   definition "A lesson that shares its room with another lesson at the same slot."
 concept RoomClash:
   sub Lesson
 
+# A lesson whose teacher teaches another lesson at the same slot.
+#@ sparnatural
+#@ glossary:
+#@   label "Teacher clash"
+#@   definition "A lesson whose teacher is due in another lesson at the same slot."
 concept TeacherClash:
   sub Lesson
 
+# A lesson taught by a teacher who is not qualified for its subject.
+#@ sparnatural
+#@ glossary:
+#@   label "Unqualified teacher"
+#@   definition "A lesson whose teacher is not qualified for the lesson's subject."
 concept UnqualifiedTeacher:
   sub Lesson
 
+# A lab subject scheduled for a whole class instead of a half group.
+#@ sparnatural
+#@ glossary:
+#@   label "Split subject for whole class"
+#@   definition "A lesson of a subject taught in half groups that is scheduled for a whole class."
 concept SplitSubjectForWholeClass:
   sub Lesson
 
+# A lesson in a room of the wrong kind for its subject.
+#@ sparnatural
+#@ glossary:
+#@   label "Wrong room kind"
+#@   definition "A lesson held in a room whose kind is not the one its subject requires."
 concept WrongRoomKind:
   sub Lesson
 
