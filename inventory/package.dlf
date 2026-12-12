@@ -3,3 +3,4 @@ package inventory:
   version "1.0.0"
   author "Dolfin Examples"
   description "E-commerce products, warehouses, customers and orders, with rules that flag low-stock and out-of-stock products"
+  tags "example"

@@ -266,7 +266,7 @@ fact retro a Meeting
   type RETRO
   startTime "2026-07-08T09:00:00Z"
   endTime "2026-07-08T10:00:00Z"
-  agenda "What went well, what didn't, action items"
+  # agenda "What went well, what didn't, action items"
   invitations [
     a Invitation
     attendee sam
@@ -278,6 +278,7 @@ rule flag_missing_agenda:
   match:
     ?m a Meeting
     ?m type RETRO
-    ?m agenda 0
+    none ?_a:
+      ?m agenda ?_a
   then:
     ?m a NeedsFollowUp

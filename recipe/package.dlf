@@ -3,3 +3,4 @@ package recipe:
   version "1.0.0"
   author "Dolfin Examples"
   description "Recipes and ingredients with measured amounts — demonstrates dolfin-units quantity() literals for mass, volume and temperature"
+  tags "example"

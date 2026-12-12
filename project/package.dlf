@@ -3,3 +3,4 @@ package project:
   version "1.0.0"
   author "Dolfin Examples"
   description "Project and task tracking: projects, prioritised tasks, assignees and blockers, with a rule that flags unassigned critical work"
+  tags "example"

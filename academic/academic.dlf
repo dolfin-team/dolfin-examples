@@ -218,7 +218,17 @@ concept Course:
   #@   help "Courses a student must complete first, if any."
   #@   group "Teaching"
   #@   row 4
-  has prerequisites: optional Course
+  has prerequisites: any Course
+
+  # Courses required indirectly: prerequisites of prerequisites, at any depth.
+  #@ sparnatural:
+  #@   widget autocomplete
+  #@   label "Indirect prerequisites"
+  #@ glossary:
+  #@   label "Indirect prerequisites"
+  #@   definition "The courses a course requires through its prerequisites, two or more steps away."
+  has pureIndirectPrerequisites: any Course
+    equivalent to prerequisites/prerequisites+
 
 # A student's registration in one course for one term.
 #@ sparnatural
@@ -297,6 +307,11 @@ fact turing a Instructor
   name "Alan Turing"
   department CS
 
+fact knuth a Instructor
+  employeeId "EMP-002"
+  name "Donald Knuth"
+  department CS
+
 fact intro_cs a Course
   code "CS101"
   title "Introduction to Computer Science"
@@ -311,6 +326,14 @@ fact algorithms a Course
   credits 4
   instructor turing
   prerequisites intro_cs
+
+fact complexity a Course
+  code "CS302"
+  title "Complexity"
+  department CS
+  credits 4
+  instructor knuth
+  prerequisites algorithms
 
 fact ada a Student
   studentId "S-2001"
