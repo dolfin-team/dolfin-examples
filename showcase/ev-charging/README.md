@@ -15,6 +15,7 @@ Public electric-vehicle charging stations in the Rhône department (France), bui
 
 - Open `charging.dlf` and read the `commune_by_postal_code` rule. It uses `none` to apply only when no verified commune name exists.
 - Open `queries.md` and paste a query into the SPARQL tab. For example, "Installed capacity per operator" or "Fast-charging sites (≥ 150 kW, CCS) open 24/7 in Lyon".
+- Open the Validation tab. The open data is not clean: some charge points are listed twice with a different `power`, and some stations have rows that disagree on their `name` or `communeCode`. The shapes report each of these as a violation.
 - `irve.csv` is a Rhône extract of the national file (2026-12-12 snapshot). The commands to download a fresh one are at the top of `charging.dlf`.
 
 ## Annotations

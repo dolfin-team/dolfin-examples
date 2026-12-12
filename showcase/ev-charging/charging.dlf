@@ -62,7 +62,7 @@ concept Commune:
   #@ glossary:
   #@   label "Postal code"
   #@   definition "A postal code used in the commune; a commune can have more than one."
-  has postalCode: string
+  has postalCode: any string
 
 # Lyon's nine districts have INSEE codes of their own (69381-69389), which
 # operators often give instead of Lyon's (69123).
@@ -152,7 +152,7 @@ concept ChargePoint:
   #@ glossary:
   #@   label "Connectors"
   #@   definition "The plug standards available on the charge point."
-  has connectors: Connector
+  has connectors: any Connector
 
 # A public charging site: one or more charge points at one location.
 #@ sparnatural
