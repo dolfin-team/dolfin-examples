@@ -1,0 +1,5 @@
+/.dolfin-layout.json
+# SHACL test fixtures: kept in git only, not project sources
+validate/
+# Data files: git keeps the original bytes
+/data/

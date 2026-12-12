@@ -1,0 +1,3 @@
+/.dolfin-layout.json
+# SHACL test fixtures: kept in git only, not project sources
+validate/

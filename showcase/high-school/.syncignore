@@ -1,1 +1,3 @@
 /.dolfin-layout.json
+# Data files: git keeps the original bytes (no CRLF or base64 rewrite)
+/data/
